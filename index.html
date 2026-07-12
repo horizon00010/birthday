@@ -2,407 +2,75 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎂 生日快乐 · 笨蛋小刘</title>
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🎂 生日快乐 · 笨蛋小刘 22岁</title>
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html {
-    background: #050510;
-    min-height: 100%;
-  }
-
+  html { background: #08081a; min-height: 100%; }
   :root {
-    --night: #0a0a1e;
-    --night-glow: #13133a;
-    --amber: #FFB347;
-    --amber-soft: #FFD18A;
-    --pink: #FF6B9D;
-    --gold: #FFD700;
-    --cyan: #00E5FF;
-    --cream: #FFF8E7;
-    --cake-bottom: #F48CA7;
-    --cake-mid: #FDE2C3;
-    --cake-top: #FFD4DE;
-    --frosting: #FFFBF2;
-    --plate: #E8E0F0;
+    --gold: #FFD700; --amber: #FFB347; --amber-soft: #FFD18A;
+    --cream: #FFF8E7; --pink: #FF6B9D; --cyan: #00E5FF;
   }
-
   body {
-    background: #0b0b28;
+    background: #08081a;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Noto Sans SC', sans-serif;
-    overflow-x: hidden;
-    cursor: crosshair;
+    font-family: "PingFang SC","Microsoft YaHei","微软雅黑","Noto Sans SC",sans-serif;
+    overflow: hidden;
+    position: relative;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    position: relative;
+    -webkit-user-select: none;
   }
 
-  /* ── Stars Canvas ── */
-  #starCanvas {
+  /* Three.js Canvas */
+  #threeCanvas {
     position: fixed; inset: 0; z-index: 0;
-    pointer-events: none;
-    background: transparent;
+    display: block;
   }
 
-  /* ── Firework Canvas ── */
+  /* Firework Canvas */
   #fireworkCanvas {
     position: fixed; inset: 0; z-index: 1;
     pointer-events: none;
     background: transparent;
   }
 
-  /* ── Content Layer ── */
-  .container {
-    position: relative; z-index: 10;
-    display: flex; flex-direction: column;
-    align-items: center;
-    padding: 6rem 1rem 2rem;
+  /* Loading indicator */
+  .loading {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    background: #08081a;
+    transition: opacity 0.6s ease;
     pointer-events: none;
   }
-  .container > * { pointer-events: auto; }
-
-  /* ── CAKE ── */
-  .cake-wrapper {
-    position: relative;
-    margin-bottom: 1.8rem;
-    animation: cakeFloat 4s ease-in-out infinite;
+  .loading.hide { opacity: 0; pointer-events: none; }
+  .loading-error {
+    display: none; flex-direction: column; align-items: center; gap: 12px;
   }
-
-  @keyframes cakeFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
+  .loading.show-error .loading-dots { display: none; }
+  .loading.show-error .loading-error { display: flex; }
+  .loading-error span {
+    color: rgba(255,255,255,0.7); font-size: 14px; text-align: center;
   }
-
-  /* Plate */
-  .plate {
-    position: absolute;
-    bottom: -18px; left: 50%; transform: translateX(-50%);
-    width: 320px; height: 40px;
-    background: radial-gradient(ellipse at 50% 0%, var(--plate) 0%, #d0c8db 60%, #bbb0c8 100%);
+  .loading-error button {
+    background: linear-gradient(135deg, #FFD700, #FFC107);
+    border: none; color: #1a0a00; font-weight: 700;
+    padding: 8px 24px; border-radius: 20px; cursor: pointer;
+    font-size: 13px; letter-spacing: 1px;
+  }
+  .loading-dot {
+    width: 12px; height: 12px;
+    background: #FFD700;
     border-radius: 50%;
-    box-shadow:
-      0 4px 12px rgba(0,0,0,0.3),
-      0 20px 40px -10px rgba(0,0,0,0.4),
-      inset 0 2px 4px rgba(255,255,255,0.6);
-    z-index: 0;
+    margin: 0 4px;
+    animation: loadBounce 0.6s alternate infinite ease-in-out;
+    box-shadow: 0 0 16px rgba(255,215,0,0.5);
   }
+  .loading-dot:nth-child(2) { animation-delay: 0.15s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes loadBounce { to { transform: translateY(-16px); opacity: 0.4; } }
 
-  /* Tier wrapper */
-  .cake-tiers {
-    position: relative;
-    display: flex; flex-direction: column;
-    align-items: center;
-    z-index: 1;
-  }
-
-  /* Shared tier styles */
-  .tier {
-    position: relative;
-    border-radius: 8px;
-    box-shadow:
-      inset 0 8px 24px rgba(255,255,255,0.25),
-      inset 0 -8px 16px rgba(0,0,0,0.08),
-      0 4px 12px rgba(0,0,0,0.2);
-  }
-
-  .tier-bottom {
-    width: 260px; height: 90px;
-    background: linear-gradient(180deg, var(--cake-bottom) 0%, #e07a96 100%);
-    margin-top: 0;
-  }
-  .tier-middle {
-    width: 200px; height: 80px;
-    background: linear-gradient(180deg, var(--cake-mid) 0%, #edcfaa 100%);
-    margin-top: -6px;
-  }
-  .tier-top {
-    width: 140px; height: 70px;
-    background: linear-gradient(180deg, var(--cake-top) 0%, #f0bcc8 100%);
-    margin-top: -6px;
-  }
-
-  /* Frosting on each tier */
-  .frosting {
-    position: absolute;
-    top: -14px; left: -4px; right: -4px;
-    height: 20px;
-    background: var(--frosting);
-    border-radius: 10px 10px 3px 3px;
-    box-shadow:
-      inset 0 2px 0 rgba(255,255,255,0.9),
-      0 2px 6px rgba(0,0,0,0.12);
-    z-index: 2;
-  }
-  /* Simple scalloped bottom edge via gradient — no box-shadow drips */
-  .frosting::before {
-    content: '';
-    position: absolute;
-    bottom: -6px; left: 0; right: 0;
-    height: 8px;
-    background:
-      radial-gradient(circle at 12px 0, var(--frosting) 6px, transparent 6px),
-      radial-gradient(circle at 36px 0, var(--frosting) 6px, transparent 6px),
-      radial-gradient(circle at 60px 0, var(--frosting) 6px, transparent 6px),
-      radial-gradient(circle at 84px 0, var(--frosting) 6px, transparent 6px),
-      radial-gradient(circle at 108px 0, var(--frosting) 6px, transparent 6px),
-      radial-gradient(circle at 132px 0, var(--frosting) 6px, transparent 6px),
-      radial-gradient(circle at 156px 0, var(--frosting) 6px, transparent 6px),
-      radial-gradient(circle at 180px 0, var(--frosting) 6px, transparent 6px);
-    background-repeat: no-repeat;
-  }
-  .frosting::after { display: none; }
-
-  /* Candles */
-  .candles {
-    position: absolute;
-    top: -58px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 14px;
-    z-index: 3;
-  }
-  .candle {
-    width: 12px; height: 44px;
-    background: linear-gradient(180deg, #FFF 0%, #F5F0FF 40%, #FFF 40%, #F0EAFA 100%);
-    border-radius: 3px 3px 2px 2px;
-    position: relative;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    display: flex; align-items: flex-start; justify-content: center;
-  }
-  .candle::before {
-    content: '';
-    position: absolute;
-    top: 8px;
-    width: 100%; height: 2px;
-    background: repeating-linear-gradient(90deg,
-      #FF6B9D 0px, #FF6B9D 4px,
-      var(--gold) 4px, var(--gold) 6px,
-      var(--cyan) 6px, var(--cyan) 10px
-    );
-    border-radius: 1px;
-  }
-
-  /* Wick */
-  .candle::after {
-    content: '';
-    position: absolute;
-    top: -3px; left: 50%; transform: translateX(-50%);
-    width: 2px; height: 6px;
-    background: #333;
-    border-radius: 1px;
-  }
-
-  /* Flame */
-  .flame {
-    position: absolute;
-    top: -22px;
-    width: 14px; height: 22px;
-    background: radial-gradient(ellipse at 50% 70%, #FFF 0%, #FFE566 20%, #FF8C00 60%, #FF4500 85%, transparent 100%);
-    border-radius: 50% 50% 50% 50% / 60% 60% 35% 35%;
-    animation: flicker 0.15s infinite alternate ease-in-out;
-    transform-origin: center bottom;
-    filter: blur(0.5px);
-    box-shadow: 0 0 10px rgba(255,140,0,0.6), 0 0 20px rgba(255,100,0,0.3);
-  }
-  .flame:nth-child(1) { animation-delay: 0s; }
-  .candle:nth-child(2) .flame { animation-delay: 0.05s; }
-  .candle:nth-child(3) .flame { animation-delay: 0.1s; }
-  .candle:nth-child(4) .flame { animation-delay: 0.03s; }
-  .candle:nth-child(5) .flame { animation-delay: 0.07s; }
-
-  @keyframes flicker {
-    0%   { transform: scale(1, 1) rotate(-2deg); opacity: 0.95; }
-    25%  { transform: scale(1.08, 0.85) rotate(3deg); opacity: 1; }
-    50%  { transform: scale(0.9, 1.05) rotate(-1deg); opacity: 0.8; }
-    75%  { transform: scale(1.05, 0.92) rotate(2deg); opacity: 0.9; }
-    100% { transform: scale(0.95, 1.02) rotate(-3deg); opacity: 0.85; }
-  }
-
-  /* Glow behind candles */
-  .candle-glow {
-    position: absolute;
-    top: -52px; left: 50%; transform: translateX(-50%);
-    width: 160px; height: 60px;
-    background: radial-gradient(ellipse at 50% 70%, rgba(255,180,60,0.35) 0%, transparent 70%);
-    border-radius: 50%;
-    z-index: 2;
-    pointer-events: none;
-    animation: glowPulse 2s ease-in-out infinite;
-  }
-  @keyframes glowPulse {
-    0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
-    50% { opacity: 0.9; transform: translateX(-50%) scale(1.15); }
-  }
-
-  /* 22 age topper */
-  .age-topper {
-    position: absolute;
-    top: -82px; left: 50%; transform: translateX(-50%);
-    z-index: 10;
-    font-family: 'Ma Shan Zheng', cursive;
-    font-size: 2.5rem;
-    color: var(--gold);
-    text-shadow:
-      0 0 15px rgba(255,215,0,0.6),
-      0 0 40px rgba(255,180,0,0.3),
-      0 2px 4px rgba(0,0,0,0.4);
-    animation: topperFloat 3s ease-in-out infinite;
-    pointer-events: none;
-    line-height: 1;
-  }
-  @keyframes topperFloat {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    50% { transform: translateX(-50%) translateY(-5px); }
-  }
-
-  /* Cake name plaque */
-  .plaque {
-    position: absolute;
-    bottom: 14px; left: 50%; transform: translateX(-50%);
-    background: linear-gradient(135deg, var(--gold), #FFE08A, var(--gold));
-    color: #5B3010;
-    font-family: 'Ma Shan Zheng', cursive;
-    font-size: 1.1rem;
-    padding: 3px 18px;
-    border-radius: 3px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.5);
-    z-index: 4;
-    letter-spacing: 2px;
-  }
-
-  /* ── TEXT SECTION ── */
-  .text-section {
-    text-align: center;
-    margin-bottom: 1.5rem;
-  }
-  .greeting {
-    font-family: 'Ma Shan Zheng', cursive;
-    font-size: clamp(2.2rem, 6vw, 3.6rem);
-    color: var(--gold);
-    text-shadow:
-      0 0 20px rgba(255,215,0,0.5),
-      0 0 60px rgba(255,215,0,0.2),
-      0 2px 4px rgba(0,0,0,0.5);
-    animation: textGlow 3s ease-in-out infinite,
-               textEnter 1.2s cubic-bezier(0.34,1.56,0.64,1) both;
-    line-height: 1.3;
-  }
-  @keyframes textGlow {
-    0%, 100% { text-shadow: 0 0 20px rgba(255,215,0,0.5), 0 0 60px rgba(255,215,0,0.2), 0 2px 4px rgba(0,0,0,0.5); }
-    50% { text-shadow: 0 0 30px rgba(255,215,0,0.8), 0 0 80px rgba(255,180,0,0.35), 0 2px 4px rgba(0,0,0,0.5); }
-  }
-  @keyframes textEnter {
-    0% { opacity: 0; transform: translateY(30px); filter: blur(10px); }
-    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
-  }
-
-  .subtitle {
-    font-family: 'Noto Sans SC', sans-serif;
-    font-size: clamp(1rem, 3vw, 1.4rem);
-    color: var(--cream);
-    opacity: 0.85;
-    margin-top: 0.3rem;
-    animation: textEnter 1.2s 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
-    letter-spacing: 1px;
-  }
-  .wish {
-    font-family: 'Noto Sans SC', sans-serif;
-    font-size: clamp(0.85rem, 2.5vw, 1.05rem);
-    color: var(--amber-soft);
-    opacity: 0.7;
-    margin-top: 0.6rem;
-    animation: textEnter 1.2s 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
-    letter-spacing: 0.5px;
-    font-weight: 300;
-  }
-
-  /* ── BUTTON ── */
-  .firework-btn {
-    position: relative;
-    font-family: 'Noto Sans SC', sans-serif;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #1a0a00;
-    background: linear-gradient(135deg, var(--gold) 0%, #FFC107 50%, var(--gold) 100%);
-    border: none;
-    padding: 14px 36px;
-    border-radius: 50px;
-    cursor: pointer;
-    letter-spacing: 2px;
-    box-shadow:
-      0 0 30px rgba(255,215,0,0.4),
-      0 0 60px rgba(255,180,0,0.2),
-      0 4px 16px rgba(0,0,0,0.3);
-    transition: all 0.3s ease;
-    animation: btnFloat 3s ease-in-out infinite,
-               textEnter 1.2s 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
-    overflow: hidden;
-  }
-  .firework-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
-    background-size: 200% 200%;
-    animation: shimmer 2.5s ease-in-out infinite;
-  }
-  @keyframes shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-  @keyframes btnFloat {
-    0%, 100% { transform: translateY(0); box-shadow: 0 0 30px rgba(255,215,0,0.4), 0 0 60px rgba(255,180,0,0.2), 0 4px 16px rgba(0,0,0,0.3); }
-    50% { transform: translateY(-4px); box-shadow: 0 0 40px rgba(255,215,0,0.6), 0 0 80px rgba(255,180,0,0.35), 0 6px 20px rgba(0,0,0,0.35); }
-  }
-  .firework-btn:hover {
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 0 50px rgba(255,215,0,0.7), 0 0 100px rgba(255,180,0,0.4), 0 6px 24px rgba(0,0,0,0.4);
-  }
-  .firework-btn:active {
-    transform: scale(0.95);
-    transition: transform 0.1s ease;
-  }
-
-  /* ── Spawned spark particles around button on press ── */
-  .btn-spark {
-    position: fixed;
-    pointer-events: none;
-    z-index: 100;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    animation: sparkFly 0.8s ease-out forwards;
-  }
-  @keyframes sparkFly {
-    0% { opacity: 1; transform: translate(0,0) scale(1); }
-    100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0); }
-  }
-
-  /* ── CAKE RIBBONS (SVG wavy) ── */
-  .ribbon {
-    position: absolute;
-    left: -5px; right: -5px;
-    height: 36px;
-    z-index: 5;
-    pointer-events: none;
-    animation: ribbonSway 5s ease-in-out infinite;
-  }
-  @keyframes ribbonSway {
-    0%   { transform: rotate(0deg) translateY(0); }
-    20%  { transform: rotate(2deg) translateY(-1.5px); }
-    40%  { transform: rotate(-1.5deg) translateY(1px); }
-    60%  { transform: rotate(2.5deg) translateY(-2px); }
-    80%  { transform: rotate(-2deg) translateY(0.5px); }
-    100% { transform: rotate(0deg) translateY(0); }
-  }
-  .tier-top .ribbon { animation-duration: 3.2s; animation-delay: 0s; }
-  .tier-middle .ribbon { animation-duration: 4.5s; animation-delay: 1s; }
-  .tier-bottom .ribbon { animation-duration: 3.8s; animation-delay: 0.5s; }
-
-  /* ── MUTE BUTTON ── */
+  /* Mute button */
   .mute-btn {
     position: fixed; top: 20px; right: 20px; z-index: 50;
     width: 44px; height: 44px;
@@ -410,28 +78,49 @@
     border: 1.5px solid rgba(255,255,255,0.3);
     background: rgba(255,255,255,0.08);
     backdrop-filter: blur(10px);
-    color: #fff;
-    font-size: 1.3rem;
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff; font-size: 1.3rem;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: all 0.3s ease;
-    -webkit-backdrop-filter: blur(10px);
   }
-  .mute-btn:hover {
-    background: rgba(255,255,255,0.18);
-    border-color: rgba(255,255,255,0.5);
-  }
+  .mute-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.5); }
   .mute-btn.muted { color: rgba(255,255,255,0.4); }
   .mute-btn.muted::after {
-    content: '';
-    position: absolute;
+    content: ''; position: absolute;
     width: 2px; height: 26px;
     background: rgba(255,255,255,0.5);
-    border-radius: 1px;
-    transform: rotate(-45deg);
+    border-radius: 1px; transform: rotate(-45deg);
   }
 
-  /* ── WISH OVERLAY ── */
+  /* Firework button */
+  .firework-btn {
+    position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 50;
+    font-family: "PingFang SC","Microsoft YaHei","微软雅黑",sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: #1a0a00;
+    background: linear-gradient(135deg, var(--gold) 0%, #FFC107 50%, var(--gold) 100%);
+    border: none; padding: 13px 34px; border-radius: 50px;
+    cursor: pointer; letter-spacing: 2px;
+    box-shadow: 0 0 30px rgba(255,215,0,0.4), 0 0 60px rgba(255,180,0,0.2), 0 4px 16px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    animation: btnFloat 3s ease-in-out infinite;
+    overflow: hidden;
+  }
+  .firework-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+    background-size: 200% 200%;
+    animation: shimmer 2.5s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  @keyframes btnFloat {
+    0%,100%{transform:translateX(-50%) translateY(0);box-shadow:0 0 30px rgba(255,215,0,0.4),0 0 60px rgba(255,180,0,0.2),0 4px 16px rgba(0,0,0,0.3)}
+    50%{transform:translateX(-50%) translateY(-4px);box-shadow:0 0 40px rgba(255,215,0,0.6),0 0 80px rgba(255,180,0,0.35),0 6px 20px rgba(0,0,0,0.35)}
+  }
+  .firework-btn:active { transform: translateX(-50%) scale(0.95); transition: transform 0.1s ease; }
+
+  /* Wish overlay */
   .wish-overlay {
     position: fixed; inset: 0; z-index: 100;
     background: rgba(0,0,0,0.75);
@@ -440,1097 +129,1431 @@
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
   }
-  @keyframes fadeIn {
-    0% { opacity: 0; }
-    100% { opacity: 1; }
-  }
+  @keyframes fadeIn { 0%{opacity:0} 100%{opacity:1} }
   .wish-card {
     background: linear-gradient(145deg, #1a1040, #0f0a28);
     border: 1px solid rgba(255,215,0,0.3);
-    border-radius: 20px;
-    padding: 2.5rem 2rem;
-    text-align: center;
-    max-width: 360px;
-    width: 90%;
-    box-shadow:
-      0 0 60px rgba(255,180,0,0.2),
-      0 20px 50px rgba(0,0,0,0.5);
+    border-radius: 20px; padding: 2.5rem 2rem;
+    text-align: center; max-width: 360px; width: 90%;
+    box-shadow: 0 0 60px rgba(255,180,0,0.2), 0 20px 50px rgba(0,0,0,0.5);
     animation: cardEnter 0.5s cubic-bezier(0.34,1.56,0.64,1);
   }
-  @keyframes cardEnter {
-    0% { transform: scale(0.8) translateY(20px); opacity: 0; }
-    100% { transform: scale(1) translateY(0); opacity: 1; }
-  }
+  @keyframes cardEnter { 0%{transform:scale(0.8) translateY(20px);opacity:0} 100%{transform:scale(1) translateY(0);opacity:1} }
   .wish-card .wish-icon { font-size: 3rem; margin-bottom: 0.5rem; }
   .wish-card .wish-title {
-    font-family: 'Ma Shan Zheng', cursive;
-    font-size: 1.8rem;
-    color: var(--gold);
-    margin-bottom: 0.8rem;
-    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+    font-family: "STKaiti","KaiTi","楷体","Ma Shan Zheng",cursive;
+    font-size: 1.8rem; color: var(--gold);
+    margin-bottom: 0.8rem; text-shadow: 0 0 20px rgba(255,215,0,0.4);
   }
   .wish-card .wish-text {
-    font-family: 'Noto Sans SC', sans-serif;
-    font-size: 1rem;
-    color: var(--cream);
-    opacity: 0.85;
-    line-height: 1.7;
-    margin-bottom: 1.5rem;
+    font-size: 1rem; color: var(--cream); opacity: 0.85; line-height: 1.7; margin-bottom: 1.5rem;
   }
   .wish-card .wish-close {
     background: linear-gradient(135deg, var(--gold), #FFC107);
-    border: none;
-    color: #1a0a00;
-    font-family: 'Noto Sans SC', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 700;
-    padding: 10px 32px;
-    border-radius: 25px;
-    cursor: pointer;
-    letter-spacing: 1px;
-    transition: all 0.3s ease;
+    border: none; color: #1a0a00; font-size: 0.95rem; font-weight: 700;
+    padding: 10px 32px; border-radius: 25px;
+    cursor: pointer; letter-spacing: 1px; transition: all 0.3s ease;
   }
-  .wish-card .wish-close:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 30px rgba(255,215,0,0.5);
-  }
+  .wish-card .wish-close:active { transform: scale(0.95); }
 
-  /* ── CANDLE interactive ── */
-  .candle.out .flame { display: none; }
-  .candle {
-    cursor: pointer;
-    transition: transform 0.15s ease;
-  }
-  .candle:hover { transform: scale(1.1); }
-  .candle:active { transform: scale(0.9); }
-  .candle .smoke {
-    display: none;
-    position: absolute;
-    top: -30px; left: 50%; transform: translateX(-50%);
-    width: 4px; height: 20px;
-    background: rgba(180,180,200,0.5);
-    border-radius: 50%;
-    animation: smokeRise 1.5s ease-out forwards;
-  }
-  .candle.out .smoke { display: block; }
-  @keyframes smokeRise {
-    0% { opacity: 0.6; transform: translateX(-50%) translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(3); }
-  }
-
-  /* ── DANMAKU ── */
+  /* Danmaku */
   .danmaku {
-    position: fixed;
-    z-index: 15;
-    pointer-events: none;
-    white-space: nowrap;
-    font-family: 'Noto Sans SC', sans-serif;
-    font-size: 1rem;
-    font-weight: 400;
+    position: fixed; z-index: 15;
+    pointer-events: none; white-space: nowrap;
+    font-family: "PingFang SC","Microsoft YaHei","微软雅黑",sans-serif;
+    font-size: 1rem; font-weight: 400;
     animation: danmakuFly linear forwards;
     text-shadow: 0 0 8px currentColor;
     opacity: 0;
   }
   @keyframes danmakuFly {
-    0%   { transform: translateX(105vw); opacity: 0; }
-    8%   { opacity: 0.85; }
-    85%  { opacity: 0.7; }
-    100% { transform: translateX(-120%); opacity: 0; }
+    0%{transform:translateX(105vw);opacity:0}
+    8%{opacity:0.85}
+    85%{opacity:0.7}
+    100%{transform:translateX(-120%);opacity:0}
   }
 
-  /* ── RESPONSIVE ── */
+  /* Hint text */
+  .hint {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,0.5); font-size: 12px;
+    pointer-events: none; z-index: 10;
+    letter-spacing: 0.04em;
+    transition: opacity 2s ease;
+  }
+  .hint.fading { opacity: 0; }
+
   @media (max-width: 600px) {
-    .plate { width: 260px; height: 32px; bottom: -14px; }
-    .tier-bottom { width: 210px; height: 70px; }
-    .tier-middle { width: 160px; height: 62px; }
-    .tier-top { width: 110px; height: 54px; }
-    .frosting { top: -10px; height: 14px; border-radius: 8px 8px 3px 3px; }
-    .candles { top: -50px; gap: 10px; }
-    .candle { width: 10px; height: 36px; }
-    .flame { top: -18px; width: 12px; height: 18px; }
-    .plaque { font-size: 0.9rem; bottom: 10px; padding: 2px 14px; }
-    .age-topper { font-size: 1.8rem; top: -68px; }
-    .firework-btn { padding: 12px 28px; font-size: 1rem; }
-  }
-
-  /* ── REDUCED MOTION ── */
-  @media (prefers-reduced-motion: reduce) {
-    .cake-wrapper, .flame, .greeting, .firework-btn, .candle-glow {
-      animation: none !important;
-    }
-    .firework-btn::before { animation: none !important; }
+    .firework-btn { padding: 11px 26px; font-size: 1rem; bottom: 24px; }
+    .mute-btn { top: 12px; right: 12px; width: 38px; height: 38px; font-size: 1.1rem; }
+    .hint { bottom: 78px; font-size: 11px; }
   }
 </style>
 </head>
 <body>
 
-<canvas id="starCanvas" aria-hidden="true"></canvas>
-<canvas id="fireworkCanvas" aria-hidden="true"></canvas>
+<!-- Loading -->
+<div class="loading" id="loading">
+  <div class="loading-dots">
+    <div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div>
+  </div>
+  <div class="loading-error">
+    <span>😢 加载较慢，请尝试：</span>
+    <button onclick="location.reload()">🔄 刷新页面</button>
+    <span style="font-size:11px;opacity:0.5">或检查网络连接后重试</span>
+  </div>
+</div>
 
-<!-- Mute button -->
+<canvas id="threeCanvas"></canvas>
+<canvas id="fireworkCanvas"></canvas>
+
 <button class="mute-btn" id="muteBtn" aria-label="音乐开关">🔊</button>
 
-<!-- Wish overlay (hidden by default) -->
 <div class="wish-overlay" id="wishOverlay" style="display:none;">
   <div class="wish-card">
     <div class="wish-icon">🌠</div>
-    <div class="wish-title" id="wishTitle">许个愿吧</div>
+    <div class="wish-title">许个愿吧</div>
     <div class="wish-text" id="wishText"></div>
     <button class="wish-close" id="wishClose">✨ 收下祝福</button>
   </div>
 </div>
 
-<div class="container">
-  <!-- ── CAKE ── -->
-  <div class="cake-wrapper">
-    <div class="plate"></div>
-    <div class="cake-tiers">
-      <!-- Top tier (small) -->
-      <div class="tier tier-top">
-        <div class="frosting"></div>
-        <div class="ribbon" style="top:30px;">
-          <svg class="ribbon-svg" viewBox="0 0 200 50" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="rg1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FF8FAB"/><stop offset="50%" stop-color="#E04060"/><stop offset="100%" stop-color="#FF7090"/>
-              </linearGradient>
-            </defs>
-            <path d="M0,22 C20,16 40,28 60,20 C80,12 100,26 120,18 C140,10 160,26 180,20 C190,17 200,24 200,24 L200,42 C180,40 160,36 140,40 C120,44 100,32 80,38 C60,44 40,32 20,40 C10,44 0,36 0,36 Z" fill="url(#rg1)" opacity="0.88"/>
-            <path d="M0,23 C20,18 40,29 60,21 C80,13 100,27 120,20 C140,12 160,27 180,21" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" fill="none"/>
-            <ellipse cx="88" cy="8" rx="15" ry="10" fill="#E84868" transform="rotate(-20 88 8)"/>
-            <ellipse cx="112" cy="8" rx="15" ry="10" fill="#E84868" transform="rotate(20 112 8)"/>
-            <ellipse cx="88" cy="8" rx="14" ry="9" fill="#FF7B9C" transform="rotate(-20 88 8)"/>
-            <ellipse cx="112" cy="8" rx="14" ry="9" fill="#FF7B9C" transform="rotate(20 112 8)"/>
-            <circle cx="100" cy="12" r="6" fill="#FFD700"/>
-            <path d="M94,16 C88,26 82,34 76,40" stroke="#D63858" stroke-width="5" fill="none" stroke-linecap="round"/>
-            <path d="M106,16 C112,26 118,34 124,40" stroke="#D63858" stroke-width="5" fill="none" stroke-linecap="round"/>
-          </svg>
-        </div>
-      </div>
-      <!-- Middle tier -->
-      <div class="tier tier-middle">
-        <div class="frosting"></div>
-        <div class="ribbon" style="top:26px;">
-          <svg class="ribbon-svg" viewBox="0 0 200 50" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="rg2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FFB3C6"/><stop offset="50%" stop-color="#E87080"/><stop offset="100%" stop-color="#FF9DB0"/>
-              </linearGradient>
-            </defs>
-            <path d="M0,20 C18,26 36,14 54,22 C72,30 90,16 108,24 C126,32 144,18 162,25 C180,32 200,18 200,18 L200,42 C180,36 162,44 144,38 C126,32 108,44 90,36 C72,28 54,42 36,34 C18,26 0,40 0,40 Z" fill="url(#rg2)" opacity="0.85"/>
-            <path d="M0,22 C18,27 36,16 54,24 C72,32 90,18 108,26 C126,34 144,20 162,27" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none"/>
-            <ellipse cx="87" cy="9" rx="16" ry="11" fill="#D65068" transform="rotate(-22 87 9)"/>
-            <ellipse cx="113" cy="9" rx="16" ry="11" fill="#D65068" transform="rotate(22 113 9)"/>
-            <ellipse cx="87" cy="8" rx="15" ry="10" fill="#FF90A8" transform="rotate(-22 87 8)"/>
-            <ellipse cx="113" cy="8" rx="15" ry="10" fill="#FF90A8" transform="rotate(22 113 8)"/>
-            <circle cx="100" cy="13" r="6.5" fill="#FFD700"/>
-            <path d="M93,17 C87,28 80,36 74,43" stroke="#C04058" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-            <path d="M107,17 C113,28 120,36 126,43" stroke="#C04058" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-          </svg>
-        </div>
-      </div>
-      <!-- Bottom tier (large) -->
-      <div class="tier tier-bottom">
-        <div class="frosting"></div>
-        <div class="ribbon" style="top:28px;">
-          <svg class="ribbon-svg" viewBox="0 0 200 50" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="rg3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FF8FAB"/><stop offset="50%" stop-color="#D84058"/><stop offset="100%" stop-color="#FF7090"/>
-              </linearGradient>
-            </defs>
-            <path d="M0,18 C22,26 44,12 66,22 C88,32 110,14 132,24 C154,34 176,16 200,20 L200,44 C176,38 154,46 132,38 C110,30 88,46 66,36 C44,26 22,44 0,38 Z" fill="url(#rg3)" opacity="0.9"/>
-            <path d="M0,20 C22,28 44,14 66,24 C88,34 110,16 132,26 C154,36 176,18 200,22" stroke="rgba(255,255,255,0.28)" stroke-width="2" fill="none"/>
-            <ellipse cx="86" cy="7" rx="17" ry="12" fill="#C03850" transform="rotate(-18 86 7)"/>
-            <ellipse cx="114" cy="7" rx="17" ry="12" fill="#C03850" transform="rotate(18 114 7)"/>
-            <ellipse cx="86" cy="6" rx="16" ry="11" fill="#FF8098" transform="rotate(-18 86 6)"/>
-            <ellipse cx="114" cy="6" rx="16" ry="11" fill="#FF8098" transform="rotate(18 114 6)"/>
-            <circle cx="100" cy="11" r="7" fill="#FFD700"/>
-            <path d="M92,15 C86,26 78,36 72,44" stroke="#B03850" stroke-width="6" fill="none" stroke-linecap="round"/>
-            <path d="M108,15 C114,26 122,36 128,44" stroke="#B03850" stroke-width="6" fill="none" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="plaque">小刘</div>
-      </div>
-    </div>
-    <!-- 22 topper -->
-    <div class="age-topper">22</div>
-    <!-- Candles + glow -->
-    <div class="candle-glow"></div>
-    <div class="candles">
-      <div class="candle"><div class="smoke"></div><div class="flame"></div></div>
-      <div class="candle"><div class="smoke"></div><div class="flame"></div></div>
-    </div>
-  </div>
+<button class="firework-btn" id="fireworkBtn">🎆 放烟花</button>
+<div class="hint" id="hint">🖱 拖拽旋转 &nbsp;|&nbsp; 点击放烟花 &nbsp;|&nbsp; 点蜡烛许愿</div>
 
-  <!-- ── TEXT ── -->
-  <div class="text-section">
-    <h1 class="greeting">🎂 生日快乐 🎂</h1>
-    <p class="subtitle">笨蛋小刘</p>
-    <p class="wish">愿你的每一天都像烟花一样绚烂 ✨</p>
-  </div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three-bundle.js"
+  }
+}
+</script>
 
-  <!-- ── BUTTON ── -->
-  <button class="firework-btn" id="fireworkBtn">🎆 放烟花</button>
-</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three';
 
-<script>
-(function() {
-  'use strict';
 
-  // ══════════════════════════════════════════
-  // STARFIELD
-  // ══════════════════════════════════════════
-  const starCanvas = document.getElementById('starCanvas');
-  const starCtx = starCanvas.getContext('2d');
-  let stars = [];
-  let bgCache = null; // cached background image
-
-  function drawNebulaBG(w, h) {
-    const bg = document.createElement('canvas');
-    bg.width = w; bg.height = h;
-    const ctx = bg.getContext('2d');
-    // Deep space base
-    ctx.fillStyle = '#0b0b28';
-    ctx.fillRect(0, 0, w, h);
-    // Nebula blobs - much brighter, clearly visible
-    const nebulae = [
-      { x: w*0.2, y: h*0.15, r: Math.min(w,h)*0.5, color: 'rgba(80,40,150,0.2)' },
-      { x: w*0.8, y: h*0.2,  r: Math.min(w,h)*0.45, color: 'rgba(40,50,120,0.18)' },
-      { x: w*0.5, y: h*0.35, r: Math.min(w,h)*0.55, color: 'rgba(35,25,70,0.15)' },
-      { x: w*0.65, y: h*0.6,  r: Math.min(w,h)*0.45, color: 'rgba(50,30,90,0.15)' },
-      { x: w*0.3, y: h*0.65, r: Math.min(w,h)*0.5, color: 'rgba(25,35,80,0.12)' },
-    ];
-    for (const n of nebulae) {
-      const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
-      grad.addColorStop(0, n.color);
-      grad.addColorStop(1, 'transparent');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+class CakeRibbon {
+  constructor(radius, height, halfWidth, segments, colorStart, colorEnd, phaseOffset) {
+    this.radius = radius; this.height = height; this.halfWidth = halfWidth;
+    this.segments = segments; this.phaseOffset = phaseOffset;
+    const sp = segments + 1;
+    this.spinePoints = sp;
+    this.angles = new Float32Array(sp);
+    for (let i = 0; i < sp; i++) this.angles[i] = (i / segments) * Math.PI * 2;
+    this.waveY = { amps: [0.13, 0.07, 0.03], freqs: [2.5, 5.0, 8.5], speeds: [0.7, 1.15, 1.6] };
+    this.waveR = { amps: [0.09, 0.05, 0.02], freqs: [2.0, 4.5, 7.5], speeds: [0.6, 1.0, 1.45] };
+    this.twist = { amp: 0.22, freq: 3.2, speed: 0.78 };
+    const vc = sp * 2;
+    this.positions = new Float32Array(vc * 3);
+    this.normals = new Float32Array(vc * 3);
+    this.colors = new Float32Array(vc * 3);
+    const cs = new THREE.Color(colorStart), ce = new THREE.Color(colorEnd);
+    for (let i = 0; i < sp; i++) {
+      const col = new THREE.Color().lerpColors(cs, ce, i / segments);
+      this.colors[i*2*3]=col.r;this.colors[i*2*3+1]=col.g;this.colors[i*2*3+2]=col.b;
+      this.colors[(i*2+1)*3]=col.r;this.colors[(i*2+1)*3+1]=col.g;this.colors[(i*2+1)*3+2]=col.b;
     }
-    // Add some larger "star clusters" - brighter dots
-    for (let i = 0; i < 80; i++) {
-      const sx = Math.random() * w;
-      const sy = Math.random() * h;
-      const sr = 0.3 + Math.random() * 1.5;
-      ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(200,210,255,${0.3 + Math.random() * 0.4})`;
-      ctx.fill();
+    this.indices = new Uint32Array(segments * 6);
+    for (let i = 0; i < segments; i++) {
+      const a=i*2,b=i*2+1,c=(i+1)*2,d=(i+1)*2+1,j=i*6;
+      this.indices[j]=a;this.indices[j+1]=b;this.indices[j+2]=c;
+      this.indices[j+3]=b;this.indices[j+4]=d;this.indices[j+5]=c;
     }
-    return bg;
+    this.geometry = new THREE.BufferGeometry();
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+    this.geometry.setAttribute('normal', new THREE.BufferAttribute(this.normals, 3));
+    this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
+    this.geometry.setIndex(new THREE.BufferAttribute(this.indices, 1));
+    this.material = new THREE.MeshStandardMaterial({ vertexColors:true, side:THREE.DoubleSide, roughness:0.35, metalness:0.08 });
+    this.mesh = new THREE.Mesh(this.geometry, this.material);
+    this.mesh.renderOrder = 1;
+    this._sy = new Float32Array(sp); this._sr = new Float32Array(sp);
+    this._tx = new Float32Array(sp); this._ty = new Float32Array(sp); this._tz = new Float32Array(sp);
+    this._bx = new Float32Array(sp); this._by = new Float32Array(sp); this._bz = new Float32Array(sp);
+    this._nx = new Float32Array(sp); this._ny = new Float32Array(sp); this._nz = new Float32Array(sp);
+    this._ta = new Float32Array(sp);
+    this.updateGeometry(0);
+  }
+  updateGeometry(time) {
+    const t = time + this.phaseOffset;
+    const { radius, height, halfWidth, segments, spinePoints:sp, angles, waveY, waveR, twist:twP } = this;
+    // Step 1: Y & R offsets
+    for (let i=0;i<sp;i++) {
+      const th=angles[i];
+      let yo=0,ro=0;
+      for(let w=0;w<waveY.amps.length;w++){yo+=waveY.amps[w]*Math.sin(waveY.freqs[w]*th+waveY.speeds[w]*t);}
+      for(let w=0;w<waveR.amps.length;w++){ro+=waveR.amps[w]*Math.sin(waveR.freqs[w]*th+waveR.speeds[w]*t+1.3);}
+      const twA=twP.amp*Math.sin(twP.freq*th+twP.speed*t);
+      this._sy[i]=height+yo;this._sr[i]=radius+ro;this._ta[i]=twA;
+    }
+    // Step 2: Frenet frame + twist
+    for (let i=0;i<sp;i++) {
+      const th=angles[i],r=this._sr[i],y=this._sy[i];
+      let ip=i===0?sp-1:i-1,ni=i===sp-1?0:i+1;
+      const rp=this._sr[ip],yp=this._sy[ip],rn=this._sr[ni],yn=this._sy[ni];
+      const tp=angles[ip],tn=angles[ni];
+      const ppx=rp*Math.cos(tp),ppz=rp*Math.sin(tp),pnx=rn*Math.cos(tn),pnz=rn*Math.sin(tn);
+      let tx=pnx-ppx,ty=yn-yp,tz=pnz-ppz;
+      const tl=Math.sqrt(tx*tx+ty*ty+tz*tz);
+      if(tl>0.0001){tx/=tl;ty/=tl;tz/=tl;}else{tx=-Math.sin(th);ty=0;tz=Math.cos(th);}
+      this._tx[i]=tx;this._ty[i]=ty;this._tz[i]=tz;
+      let ux=0,uy=1,uz=0;if(Math.abs(ty)>0.98){ux=0;uy=0;uz=1;}
+      let bx=ty*uz-tz*uy,by=tz*ux-tx*uz,bz=tx*uy-ty*ux;
+      const bl=Math.sqrt(bx*bx+by*by+bz*bz);bx/=bl;by/=bl;bz/=bl;
+      let nx=by*tz-bz*ty,ny=bz*tx-bx*tz,nz=bx*ty-by*tx;
+      const nl=Math.sqrt(nx*nx+ny*ny+nz*nz);nx/=nl;ny/=nl;nz/=nl;
+      const a=this._ta[i],ca=Math.cos(a),sa=Math.sin(a);
+      const npx=nx*ca+bx*sa,npy=ny*ca+by*sa,npz=nz*ca+bz*sa;
+      const bpx=-nx*sa+bx*ca,bpy=-ny*sa+by*ca,bpz=-nz*sa+bz*ca;
+      const npl=Math.sqrt(npx*npx+npy*npy+npz*npz);
+      this._nx[i]=npx/npl;this._ny[i]=npy/npl;this._nz[i]=npz/npl;
+      const bpl=Math.sqrt(bpx*bpx+bpy*bpy+bpz*bpz);
+      this._bx[i]=bpx/bpl;this._by[i]=bpy/bpl;this._bz[i]=bpz/bpl;
+    }
+    // Step 3: update vertices
+    for (let i=0;i<sp;i++) {
+      const th=angles[i],r=this._sr[i],y=this._sy[i];
+      const px=r*Math.cos(th),pz=r*Math.sin(th);
+      const bwx=this._bx[i]*halfWidth,bwy=this._by[i]*halfWidth,bwz=this._bz[i]*halfWidth;
+      const nx=this._nx[i],ny=this._ny[i],nz=this._nz[i];
+      const il=i*2,ir=i*2+1;
+      this.positions[il*3]=px-bwx;this.positions[il*3+1]=y-bwy;this.positions[il*3+2]=pz-bwz;
+      this.normals[il*3]=nx;this.normals[il*3+1]=ny;this.normals[il*3+2]=nz;
+      this.positions[ir*3]=px+bwx;this.positions[ir*3+1]=y+bwy;this.positions[ir*3+2]=pz+bwz;
+      this.normals[ir*3]=nx;this.normals[ir*3+1]=ny;this.normals[ir*3+2]=nz;
+    }
+    this.geometry.attributes.position.needsUpdate=true;
+    this.geometry.attributes.normal.needsUpdate=true;
+    this.geometry.computeBoundingSphere();
+  }
+}
+
+
+// ═══════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════
+const isMobile = /Android|iPhone|iPad|iPod|webOS/i.test(navigator.userAgent) ||
+  ('ontouchstart' in window && window.innerWidth < 768);
+const isLowEnd = navigator.hardwareConcurrency < 4;
+
+// ═══════════════════════════════════════
+// DOM REFS
+// ═══════════════════════════════════════
+const threeCanvas = document.getElementById('threeCanvas');
+const fwCanvas = document.getElementById('fireworkCanvas');
+const fwCtx = fwCanvas.getContext('2d', { alpha: true });
+const muteBtn = document.getElementById('muteBtn');
+const wishOverlay = document.getElementById('wishOverlay');
+const wishText = document.getElementById('wishText');
+const wishClose = document.getElementById('wishClose');
+const fireworkBtn = document.getElementById('fireworkBtn');
+const hintEl = document.getElementById('hint');
+const loadingEl = document.getElementById('loading');
+
+// ═══════════════════════════════════════
+// THREE.JS SCENE SETUP
+// ═══════════════════════════════════════
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0a0a20');
+scene.fog = new THREE.Fog('#0a0a20', 15, 50);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.5, 80);
+camera.position.set(1.5, 3.2, 9);
+camera.lookAt(0, 0.8, 0);
+
+const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: !isLowEnd, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+// OrbitControls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 4.5;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI * 0.7;
+controls.minPolarAngle = 0.2;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.8;
+controls.update();
+
+let autoRotateTimeout;
+controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(autoRotateTimeout); hintEl.classList.remove('fading'); });
+controls.addEventListener('end', () => {
+  autoRotateTimeout = setTimeout(() => { controls.autoRotate = true; }, 3000);
+  hintEl.classList.add('fading');
+});
+
+// ═══════════════════════════════════════
+// LIGHTING
+// ═══════════════════════════════════════
+scene.add(new THREE.AmbientLight('#2a2a55', 1.2));
+scene.add(new THREE.HemisphereLight('#8899cc', '#1a1028', 0.6));
+const keyLight = new THREE.DirectionalLight('#fff5e8', 4.0);
+keyLight.position.set(6, 10, 6);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight('#8899cc', 1.5);
+fillLight.position.set(-3, 2, -4);
+scene.add(fillLight);
+// Warm backlight for rim glow on cake
+const rimLight = new THREE.DirectionalLight('#ffccaa', 2.0);
+rimLight.position.set(0, 2, -6);
+scene.add(rimLight);
+
+// Candle glow lights (2 shared lights, not 22)
+const candleGlow1 = new THREE.PointLight('#ff9944', 8, 5);
+candleGlow1.position.set(0, 2.3, 0);
+scene.add(candleGlow1);
+const candleGlow2 = new THREE.PointLight('#ff8833', 5, 6);
+candleGlow2.position.set(1.5, 1.5, 1.5);
+scene.add(candleGlow2);
+
+// ═══════════════════════════════════════
+// CAKE GROUP
+// ═══════════════════════════════════════
+const cakeGroup = new THREE.Group();
+scene.add(cakeGroup);
+
+// ── CAKE STAND (pedestal plate) ──
+function createStand() {
+  const group = new THREE.Group();
+  const segs = isMobile ? 40 : 64;
+
+  // Base disc
+  const baseGeo = new THREE.CylinderGeometry(2.45, 2.55, 0.22, segs);
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0xd8d0e8, roughness: 0.3, metalness: 0.15 });
+  const base = new THREE.Mesh(baseGeo, baseMat);
+  base.position.y = -1.22;
+  group.add(base);
+
+  // Stem
+  const stemGeo = new THREE.CylinderGeometry(0.3, 0.4, 0.7, segs);
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0xe0d8ee, roughness: 0.28, metalness: 0.12 });
+  const stem = new THREE.Mesh(stemGeo, stemMat);
+  stem.position.y = -0.76;
+  group.add(stem);
+
+  // Top plate
+  const topGeo = new THREE.CylinderGeometry(2.3, 2.25, 0.18, segs);
+  const topMat = new THREE.MeshStandardMaterial({ color: 0xede4f5, roughness: 0.25, metalness: 0.1 });
+  const top = new THREE.Mesh(topGeo, topMat);
+  top.position.y = -0.32;
+  group.add(top);
+
+  return group;
+}
+cakeGroup.add(createStand());
+
+// ── CAKE TIERS ──
+const tierDefs = [
+  { r: 1.72, h: 0.95, y: 0.0,  color: 0xF48CA7, name: 'bottom' },
+  { r: 1.28, h: 0.85, y: 0.80, color: 0xFDE2C3, name: 'middle' },
+  { r: 0.85, h: 0.75, y: 1.48, color: 0xFFD4DE, name: 'top' },
+];
+
+const tierGroups = [];
+const tierFrostingYs = []; // top Y of each tier's frosting for candle placement
+
+function createFrostingDrip(r, y, count) {
+  // Small teardrop drips under the frosting edge
+  const group = new THREE.Group();
+  const dripGeo = new THREE.SphereGeometry(0.04, 6, 4);
+  dripGeo.scale(1, 2.2, 1);
+  const dripMat = new THREE.MeshStandardMaterial({ color: 0xFFFBF2, roughness: 0.25, metalness: 0.02 });
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+    const drip = new THREE.Mesh(dripGeo, dripMat);
+    drip.position.set(
+      (r - 0.02) * Math.cos(angle),
+      y - 0.08,
+      (r - 0.02) * Math.sin(angle)
+    );
+    const len = 0.6 + Math.random() * 0.8;
+    drip.scale.y = len;
+    group.add(drip);
+  }
+  return group;
+}
+
+tierDefs.forEach((def, idx) => {
+  const segs = isMobile ? 48 : 72;
+  const group = new THREE.Group();
+  group.position.y = def.y;
+
+  // Main cylinder
+  const cylGeo = new THREE.CylinderGeometry(def.r, def.r + 0.04, def.h, segs);
+  const cylMat = new THREE.MeshStandardMaterial({
+    color: def.color, roughness: 0.55, metalness: 0.03
+  });
+  const cyl = new THREE.Mesh(cylGeo, cylMat);
+  cyl.position.y = def.h / 2;
+  cyl.castShadow = true; cyl.receiveShadow = true;
+  group.add(cyl);
+
+  // Top frosting ring (thick torus)
+  const frostGeo = new THREE.TorusGeometry(def.r + 0.01, 0.09, 10, segs);
+  const frostMat = new THREE.MeshStandardMaterial({ color: 0xFFFBF2, roughness: 0.22, metalness: 0.02 });
+  const frost = new THREE.Mesh(frostGeo, frostMat);
+  frost.position.y = def.h;
+  frost.rotation.x = Math.PI / 2;
+  group.add(frost);
+
+  // Second thinner frosting layer on top for depth
+  const frost2Geo = new THREE.TorusGeometry(def.r + 0.01, 0.05, 8, segs);
+  const frost2 = new THREE.Mesh(frost2Geo, frostMat);
+  frost2.position.y = def.h + 0.01;
+  frost2.rotation.x = Math.PI / 2;
+  group.add(frost2);
+
+  // Frosting drips
+  const dripCount = Math.floor(def.r * 18);
+  group.add(createFrostingDrip(def.r, def.h, dripCount));
+
+  // Gold trim ring at bottom
+  const trimGeo = new THREE.TorusGeometry(def.r + 0.03, 0.02, 6, segs);
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xFFD700, roughness: 0.2, metalness: 0.9, emissive: 0xFFD700, emissiveIntensity: 0.15 });
+  const trim = new THREE.Mesh(trimGeo, trimMat);
+  trim.position.y = 0.04;
+  trim.rotation.x = Math.PI / 2;
+  group.add(trim);
+
+  // Gold trim at frosting edge
+  const trimTopGeo = new THREE.TorusGeometry(def.r + 0.03, 0.015, 6, segs);
+  const trimTop = new THREE.Mesh(trimTopGeo, trimMat);
+  trimTop.position.y = def.h + 0.02;
+  trimTop.rotation.x = Math.PI / 2;
+  group.add(trimTop);
+
+  // Decorative piping (small beads around frosting)
+  const beadCount = Math.floor(def.r * 20);
+  const beadGeo = new THREE.SphereGeometry(0.025, 4, 4);
+  const beadMat = new THREE.MeshStandardMaterial({ color: 0xFFFBF2, roughness: 0.2, metalness: 0.02 });
+  for (let i = 0; i < beadCount; i++) {
+    const angle = (i / beadCount) * Math.PI * 2;
+    const bead = new THREE.Mesh(beadGeo, beadMat);
+    bead.position.set(
+      (def.r + 0.06) * Math.cos(angle),
+      def.h + 0.03,
+      (def.r + 0.06) * Math.sin(angle)
+    );
+    group.add(bead);
   }
 
-  function resizeStarCanvas() {
-    starCanvas.width = window.innerWidth;
-    starCanvas.height = window.innerHeight;
-    bgCache = drawNebulaBG(starCanvas.width, starCanvas.height);
-    initStars();
-  }
+  // 3D Ribbon
+  const ribbonColors = [
+    ['#e94560', '#fbc2cc'],
+    ['#8b5cf6', '#a78bfa'],
+    ['#f59e0b', '#fde68a'],
+  ];
+  const ribbon = new CakeRibbon(
+    def.r + 0.07, def.h * 0.45, 0.09,
+    isMobile ? 80 : 160,
+    ribbonColors[idx][0], ribbonColors[idx][1],
+    idx * 2.3
+  );
+  group.add(ribbon.mesh);
+  ribbon._ref = ribbon;
 
-  function initStars() {
-    const count = Math.floor((starCanvas.width * starCanvas.height) / 1800);
-    stars = [];
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        x: Math.random() * starCanvas.width,
-        y: Math.random() * starCanvas.height,
-        r: Math.random() * 1.8 + 0.3,
-        twinkleSpeed: Math.random() * 0.02 + 0.005,
-        twinkleOffset: Math.random() * Math.PI * 2,
-        baseAlpha: Math.random() * 0.6 + 0.3
-      });
-    }
-  }
+  tierGroups.push(group);
+  tierFrostingYs.push(def.y + def.h);
+  cakeGroup.add(group);
+});
 
-  let starFrame = 0;
-  // Shooting stars
-  let shootingStars = [];
+// ── NAMEPLATE ON BOTTOM TIER ──
+function createNameplate() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
 
-  function spawnShootingStar() {
-    const fromLeft = Math.random() > 0.5;
-    const isWishStar = Math.random() < 0.3; // 30% chance
-    shootingStars.push({
-      x: fromLeft ? -50 : starCanvas.width + 50,
-      y: Math.random() * starCanvas.height * 0.45,
-      vx: (fromLeft ? 1 : -1) * (isWishStar ? 1.2 + Math.random() * 0.6 : 4 + Math.random() * 3),
-      vy: isWishStar ? 0.25 + Math.random() * 0.3 : 1.8 + Math.random() * 2,
-      life: isWishStar ? 350 : 45 + Math.random() * 30,
-      maxLife: isWishStar ? 350 : 45 + Math.random() * 30,
-      size: isWishStar ? 4 + Math.random() * 1.5 : 1 + Math.random() * 1.2,
-      isWishStar: isWishStar
+  // Card background with rounded corners
+  ctx.fillStyle = '#FFFDF7';
+  ctx.beginPath();
+  ctx.roundRect(24, 12, 464, 104, 22);
+  ctx.fill();
+  // Gold border
+  ctx.strokeStyle = '#D4A843';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  // Inner border
+  ctx.strokeStyle = '#E8D5B0';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(40, 28, 432, 72, 12);
+  ctx.stroke();
+  // Decorative corners
+  ctx.fillStyle = '#D4A843';
+  [
+    [44, 32], [468, 32], [44, 96], [468, 96]
+  ].forEach(([cx, cy]) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Main text
+  ctx.fillStyle = '#C44A6A';
+  ctx.font = 'bold 44px "STKaiti","KaiTi","楷体","STSong",serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(180,80,100,0.25)';
+  ctx.shadowBlur = 4;
+  ctx.fillText('生日快乐', 160, 64);
+  ctx.fillStyle = '#8B3A4A';
+  ctx.fillText('笨蛋小刘', 370, 64);
+  ctx.shadowBlur = 0;
+  // Small heart between the two phrases
+  ctx.fillStyle = '#E8788A';
+  ctx.font = '28px sans-serif';
+  ctx.fillText('♥', 264, 64);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const geo = new THREE.PlaneGeometry(1.8, 0.45);
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    roughness: 0.45,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
+  });
+  const plate = new THREE.Mesh(geo, mat);
+
+  // Position on bottom tier: facing front, slightly proud of the surface
+  const bt = tierDefs[0];
+  plate.position.set(0, bt.y + bt.h * 0.5, bt.r + 0.12);
+  plate.name = 'nameplate';
+  return plate;
+}
+cakeGroup.add(createNameplate());
+
+// Store ribbon references for animation
+const allRibbons = tierGroups.map(g => g.children.find(c => c._ref)?._ref).filter(Boolean);
+
+// "22" Sprite
+function createAgeSprite() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128; canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFD700';
+  ctx.font = 'bold 72px "STKaiti","KaiTi","楷体",serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(255,215,0,0.9)';
+  ctx.shadowBlur = 18;
+  ctx.fillText('22', 64, 48);
+  ctx.shadowBlur = 0;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(0.65, 0.49, 1);
+  sprite.position.set(0, tierDefs[2].y + tierDefs[2].h + 0.35, 0);
+  sprite.renderOrder = 999;
+  return sprite;
+}
+const ageSprite = createAgeSprite();
+cakeGroup.add(ageSprite);
+
+// ═══════════════════════════════════════
+// 22 CANDLES
+// ═══════════════════════════════════════
+const candleDataArr = [];
+const candleMeshesForRaycaster = [];
+
+// Candle arrangement on each tier
+// Bottom tier (10 candles, r~1.25): ring near edge
+// Middle tier (8 candles, r~0.9): ring near edge
+// Top tier (4 candles, r~0.45): small ring + center space
+const candleLayouts = [
+  { tierIdx: 0, count: 10, ringRadius: 1.68, yOffset: tierFrostingYs[0] + 0.06 },
+  { tierIdx: 1, count: 8,  ringRadius: 1.24, yOffset: tierFrostingYs[1] + 0.06 },
+  { tierIdx: 2, count: 4,  ringRadius: 0.81, yOffset: tierFrostingYs[2] + 0.06 },
+];
+
+candleLayouts.forEach(layout => {
+  for (let i = 0; i < layout.count; i++) {
+    const angle = (i / layout.count) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+    const x = layout.ringRadius * Math.cos(angle);
+    const z = layout.ringRadius * Math.sin(angle);
+
+    const cGroup = new THREE.Group();
+    cGroup.position.set(x, layout.yOffset, z);
+
+    // Candle body
+    const bodyGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.55, 8);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xfffdfa, roughness: 0.45, metalness: 0.02 });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = 0.28;
+    body.name = 'candle';
+    body.userData.candleIndex = candleDataArr.length;
+    cGroup.add(body);
+    candleMeshesForRaycaster.push(body);
+
+    // Decorative stripe
+    const stripeGeo = new THREE.TorusGeometry(0.042, 0.008, 6, 16);
+    const stripeColors = [0xFF6B9D, 0xFFD700, 0x00E5FF, 0xFFB347];
+    const stripeMat = new THREE.MeshStandardMaterial({
+      color: stripeColors[Math.floor(Math.random() * stripeColors.length)],
+      roughness: 0.3, metalness: 0.4, emissive: stripeColors[0], emissiveIntensity: 0.2
     });
+    const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+    stripe.position.y = 0.35;
+    stripe.rotation.x = Math.PI / 2;
+    cGroup.add(stripe);
+
+    // Wick
+    const wickGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.06, 6);
+    const wickMat = new THREE.MeshBasicMaterial({ color: 0x222222 });
+    const wick = new THREE.Mesh(wickGeo, wickMat);
+    wick.position.y = 0.57;
+    cGroup.add(wick);
+
+    // Flame
+    const flameGeo = new THREE.SphereGeometry(0.035, 8, 8);
+    flameGeo.scale(1, 1.5, 1);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xFFA500 });
+    const flame = new THREE.Mesh(flameGeo, flameMat);
+    flame.position.y = 0.61;
+    flame.name = 'flame';
+    cGroup.add(flame);
+
+    // Small flame glow (sprite)
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 16; glowCanvas.height = 16;
+    const gctx = glowCanvas.getContext('2d');
+    const grad = gctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+    grad.addColorStop(0, 'rgba(255,200,100,0.8)');
+    grad.addColorStop(0.5, 'rgba(255,150,50,0.3)');
+    grad.addColorStop(1, 'rgba(255,100,20,0)');
+    gctx.fillStyle = grad; gctx.fillRect(0, 0, 16, 16);
+    const glowTex = new THREE.CanvasTexture(glowCanvas);
+    const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
+    }));
+    glowSprite.position.y = 0.62;
+    glowSprite.scale.set(0.25, 0.25, 1);
+    cGroup.add(glowSprite);
+
+    candleDataArr.push({
+      lit: true, mesh: body, flameMesh: flame, glowSprite, group: cGroup
+    });
+    cakeGroup.add(cGroup);
   }
+});
 
-  function drawStars() {
-    // Draw cached nebula background first (guaranteed visible)
-    if (bgCache) starCtx.drawImage(bgCache, 0, 0);
-    else starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
-    // Twinkling stars
-    for (const s of stars) {
-      const alpha = s.baseAlpha + Math.sin(starFrame * s.twinkleSpeed + s.twinkleOffset) * 0.35;
-      const a = Math.max(0.15, Math.min(1, alpha));
-      starCtx.beginPath();
-      starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      starCtx.fillStyle = `rgba(255,255,240,${a})`;
-      starCtx.fill();
-      if (s.r > 1.2 && a > 0.65) {
-        starCtx.beginPath();
-        starCtx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2);
-        starCtx.fillStyle = `rgba(255,250,220,${a * 0.12})`;
-        starCtx.fill();
-      }
+// ═══════════════════════════════════════
+// CAKE RIBBON CLASS
+// ═══════════════════════════════════════
+// ═══════════════════════════════════════
+// STARFIELD — bright, dense, clearly visible
+// ═══════════════════════════════════════
+const starCount = isMobile ? 1200 : 3000;
+const starGeom = new THREE.BufferGeometry();
+const starPositions = new Float32Array(starCount * 3);
+const starPhases = new Float32Array(starCount);
+const starBaseAlphas = new Float32Array(starCount);
+
+for (let i = 0; i < starCount; i++) {
+  // Uniform sphere distribution, varied distances
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  const r = 12 + Math.random() * 22;
+  starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+  starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+  starPositions[i * 3 + 2] = r * Math.cos(phi);
+  starPhases[i] = Math.random() * Math.PI * 2;
+  starBaseAlphas[i] = 0.4 + Math.random() * 0.6;
+}
+starGeom.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+
+// Glow texture for stars — larger, softer
+const starTexCanvas = document.createElement('canvas');
+starTexCanvas.width = 32; starTexCanvas.height = 32;
+const stctx = starTexCanvas.getContext('2d');
+const stgrad = stctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+stgrad.addColorStop(0, 'rgba(255,255,255,1)');
+stgrad.addColorStop(0.04, 'rgba(255,255,255,0.95)');
+stgrad.addColorStop(0.2, 'rgba(255,240,220,0.6)');
+stgrad.addColorStop(0.5, 'rgba(200,220,255,0.15)');
+stgrad.addColorStop(1, 'rgba(0,0,0,0)');
+stctx.fillStyle = stgrad; stctx.fillRect(0, 0, 32, 32);
+const starTex = new THREE.CanvasTexture(starTexCanvas);
+
+// Per-star sizes for 3D depth (closer = bigger)
+const _starSizes = new Float32Array(starCount);
+for (let i = 0; i < starCount; i++) {
+  const px = starPositions[i * 3], py = starPositions[i * 3 + 1], pz = starPositions[i * 3 + 2];
+  const dist = Math.sqrt(px*px + py*py + pz*pz);
+  _starSizes[i] = 0.6 + Math.random() * 3.2; // base size varies
+}
+starGeom.setAttribute('size', new THREE.BufferAttribute(_starSizes, 1));
+
+// ShaderMaterial for perspective-correct point sizing (3D depth)
+const starMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTex: { value: starTex },
+    uTime: { value: 0 },
+  },
+  vertexShader: /*glsl*/`
+    attribute float size;
+    varying float vAlpha;
+    void main() {
+      vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = size * (220.0 / -mvPosition.z);
+      gl_Position = projectionMatrix * mvPosition;
+      vAlpha = 0.65 + 0.35 * sin(position.x * 3.7 + position.y * 2.3 + size);
     }
-    // Shooting stars
-    for (let i = shootingStars.length - 1; i >= 0; i--) {
-      const ss = shootingStars[i];
-      const progress = ss.life / ss.maxLife;
-      const tailLen = ss.isWishStar ? 200 : 70;
-      const tailX = ss.x - ss.vx * tailLen * 0.08;
-      const tailY = ss.y - ss.vy * tailLen * 0.08;
-      const starColor = ss.isWishStar ? '255,215,0' : '255,255,255';
-      const grad = starCtx.createLinearGradient(ss.x, ss.y, tailX, tailY);
-      grad.addColorStop(0, `rgba(${starColor},${progress})`);
-      grad.addColorStop(0.15, `rgba(${starColor},${progress * 0.8})`);
-      grad.addColorStop(1, 'rgba(255,255,240,0)');
-      starCtx.beginPath();
-      starCtx.moveTo(ss.x, ss.y);
-      starCtx.lineTo(tailX, tailY);
-      starCtx.lineWidth = ss.size;
-      starCtx.strokeStyle = grad;
-      starCtx.lineCap = 'round';
-      starCtx.stroke();
-      // Head glow
-      const glowSize = ss.isWishStar ? 4 : 2;
-      const glowAlpha = ss.isWishStar ? 0.9 : 0.7;
-      starCtx.beginPath();
-      starCtx.arc(ss.x, ss.y, ss.size * glowSize, 0, Math.PI * 2);
-      starCtx.fillStyle = `rgba(${starColor},${progress * glowAlpha})`;
-      starCtx.fill();
-      // Wish star extra sparkle
-      if (ss.isWishStar && progress > 0.5) {
-        starCtx.beginPath();
-        starCtx.arc(ss.x, ss.y, ss.size * 6, 0, Math.PI * 2);
-        starCtx.fillStyle = `rgba(255,215,0,${progress * 0.15})`;
-        starCtx.fill();
-      }
-      ss.x += ss.vx;
-      ss.y += ss.vy;
-      ss.life--;
-      if (ss.life <= 0 || ss.x < -150 || ss.x > starCanvas.width + 150) {
-        shootingStars.splice(i, 1);
-      }
+  `,
+  fragmentShader: /*glsl*/`
+    uniform sampler2D uTex;
+    uniform float uTime;
+    varying float vAlpha;
+    void main() {
+      vec4 tex = texture2D(uTex, gl_PointCoord);
+      float alpha = tex.a * vAlpha;
+      if (alpha < 0.02) discard;
+      gl_FragColor = vec4(tex.rgb, alpha * 0.9);
     }
-    // Randomly spawn shooting stars
-    if (Math.random() < 0.003 && shootingStars.length < 2) {
-      spawnShootingStar();
-    }
-    starFrame++;
-    requestAnimationFrame(() => drawStars());
+  `,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  transparent: true,
+});
+const starPoints = new THREE.Points(starGeom, starMat);
+starPoints.renderOrder = 0;
+starPoints.frustumCulled = false;
+scene.add(starPoints);
+
+// ═══════════════════════════════════════
+// SHOOTING STARS — particle trails instead of sprites
+// ═══════════════════════════════════════
+const shootingStars3D = [];
+const starTrailTex = (() => {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+  g.addColorStop(0, 'white'); g.addColorStop(0.3, 'rgba(255,255,240,0.6)'); g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 16);
+  const t = new THREE.CanvasTexture(c); t.needsUpdate = true;
+  return t;
+})();
+
+function spawn3DShootingStar() {
+  const isWish = Math.random() < 0.3;
+  const theta = Math.random() * Math.PI * 2;
+  const r = 14 + Math.random() * 4;
+  const sx = Math.cos(theta - 0.5) * r;
+  const sz = Math.sin(theta - 0.5) * r;
+  const sy = 5 + Math.random() * 8;
+  const speed = isWish ? 0.03 : 0.09;
+  const vx = Math.cos(theta + 0.3) * speed;
+  const vy = (isWish ? -0.004 : -0.028);
+  const vz = Math.sin(theta + 0.3) * speed;
+  const color = isWish ? 0xffd700 : 0xffffff;
+  const size = isWish ? 0.22 : 0.1;
+  const trailLen = isWish ? 25 : 14;
+
+  // Trail of particles (trailPoints)
+  const trailPositions = new Float32Array(trailLen * 3);
+  const trailSizes = new Float32Array(trailLen);
+  for (let i = 0; i < trailLen; i++) {
+    trailPositions[i * 3] = sx - vx * i * 2;
+    trailPositions[i * 3 + 1] = sy - vy * i * 2;
+    trailPositions[i * 3 + 2] = sz - vz * i * 2;
+    trailSizes[i] = size * (1 - i / trailLen) * 2.5;
   }
+  const trailGeom = new THREE.BufferGeometry();
+  trailGeom.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
 
-  // ══════════════════════════════════════════
-  // FIREWORKS ENGINE
-  // ══════════════════════════════════════════
-  const fwCanvas = document.getElementById('fireworkCanvas');
-  const fwCtx = fwCanvas.getContext('2d');
+  const trailMat = new THREE.PointsMaterial({
+    size: size * 2.5, map: starTrailTex,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    color, transparent: true, opacity: 1,
+  });
+  const trailPoints = new THREE.Points(trailGeom, trailMat);
+  trailPoints.renderOrder = 0;
+  trailPoints.frustumCulled = false;
 
-  function resizeFwCanvas() {
-    fwCanvas.width = window.innerWidth;
-    fwCanvas.height = window.innerHeight;
+  // Bright head point
+  const headGeom = new THREE.BufferGeometry();
+  headGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array([sx, sy, sz]), 3));
+  const headMat = new THREE.PointsMaterial({
+    size: size * 4, map: starTrailTex,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    color, transparent: true, opacity: 1,
+  });
+  const headPoint = new THREE.Points(headGeom, headMat);
+
+  const group = new THREE.Group();
+  group.add(trailPoints);
+  group.add(headPoint);
+
+  shootingStars3D.push({
+    group, trailPoints, trailGeom, headPoint,
+    vx, vy, vz,
+    life: isWish ? 380 : 80,
+    maxLife: isWish ? 380 : 80,
+    isWish, trailLen, size,
+  });
+  scene.add(group);
+}
+
+// ═══════════════════════════════════════
+// 3D FIREWORK PARTICLES
+// ═══════════════════════════════════════
+const threeDParticles = [];
+class Particle3D {
+  constructor(x, y, z, vx, vy, vz, color, life, size) {
+    this.x=x;this.y=y;this.z=z;this.vx=vx;this.vy=vy;this.vz=vz;
+    this.color=color;this.life=life;this.maxLife=life;this.size=size;
+    this.gravity=0.015;this.friction=0.99;this.holdPhase=false;
   }
-
-  // --- Particle ---
-  class Particle {
-    constructor(x, y, vx, vy, color, life, size, trail) {
-      this.x = x;
-      this.y = y;
-      this.vx = vx;
-      this.vy = vy;
-      this.color = color;
-      this.life = life;
-      this.maxLife = life;
-      this.size = size;
-      this.trail = trail || [];
-      this.gravity = 0.04;
-      this.friction = 0.985;
-    }
-
-    update() {
-      // Only save trail point every 2nd frame for performance
-      if (this.life % 2 === 0) {
-        this.trail.push({ x: this.x, y: this.y, life: 6 });
-        if (this.trail.length > 6) this.trail.shift();
-      }
-      for (const t of this.trail) t.life--;
-
-      this.vx *= this.friction;
-      this.vy *= this.friction;
-      this.vy += this.gravity;
-      this.x += this.vx;
-      this.y += this.vy;
-      this.life--;
-    }
-
-    draw(ctx) {
-      const alpha = Math.max(0, this.life / this.maxLife);
-      // Trail: just a few fading dots
-      for (let i = 0; i < this.trail.length; i++) {
-        const t = this.trail[i];
-        if (t.life <= 0) continue;
-        const ta = (t.life / 6) * alpha * 0.5;
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, this.size * 0.5, 0, Math.PI * 2);
-        ctx.fillStyle = this.color.replace('1)', `${ta})`);
-        ctx.fill();
-      }
-      // Main particle
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-      ctx.fillStyle = this.color.replace('1)', `${alpha})`);
-      ctx.fill();
-      // Extra glow for hold-phase text particles
-      if (this.holdPhase && alpha > 0.7) {
-        const pulse = 0.7 + 0.3 * Math.sin(performance.now() * 0.005);
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size * 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = this.color.replace('1)', `${alpha * 0.25 * pulse})`);
-        ctx.fill();
-      }
-    }
-
-    get alive() { return this.life > 0; }
+  update() {
+    if(this.holdPhase){this.life--;return;}
+    this.vx*=this.friction;this.vy*=this.friction;this.vz*=this.friction;
+    this.vy-=this.gravity;this.x+=this.vx;this.y+=this.vy;this.z+=this.vz;
+    this.life--;
   }
+  get alive(){return this.life>0;}
+}
 
-  // --- Rocket ---
-  class Rocket {
-    constructor(startX, startY, targetX, targetY) {
-      this.x = startX;
-      this.y = startY;
-      this.targetX = targetX;
-      this.targetY = targetY;
-      const dx = targetX - startX;
-      const dy = targetY - startY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      const speed = 8 + Math.random() * 4;
-      this.vx = (dx / dist) * speed;
-      this.vy = (dy / dist) * speed;
-      this.trail = [];
-      this.alive = true;
-      this.color = `hsl(${Math.random() * 360}, 90%, 60%)`;
-    }
-
-    update() {
-      this.trail.push({ x: this.x, y: this.y, life: 8 });
-      if (this.trail.length > 10) this.trail.shift();
-      for (const t of this.trail) t.life--;
-
-      this.x += this.vx;
-      this.y += this.vy;
-
-      // Check if reached target
-      const dx = this.x - this.targetX;
-      const dy = this.y - this.targetY;
-      if (Math.sqrt(dx * dx + dy * dy) < 15 ||
-          this.y <= this.targetY ||
-          this.x < 0 || this.x > fwCanvas.width || this.y < -50) {
-        this.alive = false;
-      }
-    }
-
-    draw(ctx) {
-      // Trail: simple fading dots
-      for (let i = 0; i < this.trail.length; i++) {
-        const t = this.trail[i];
-        if (t.life <= 0) continue;
-        const alpha = t.life / 8;
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,220,150,${alpha * 0.6})`;
-        ctx.fill();
-      }
-      // Rocket head
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFF';
-      ctx.fill();
-    }
-  }
-
-  // --- Firework burst ---
-  function createBurst(x, y, color) {
-    const particles = [];
-    const count = 35 + Math.floor(Math.random() * 25);
-    const burstType = Math.floor(Math.random() * 6);
-
-    for (let i = 0; i < count; i++) {
-      let angle, speed;
-
-      switch (burstType) {
-        case 0: // Full sphere
-          angle = Math.random() * Math.PI * 2;
-          speed = Math.random() * 5 + 2;
-          break;
-        case 1: // Ring
-          angle = (i / count) * Math.PI * 2;
-          speed = 3.5 + Math.random() * 1.5;
-          break;
-        case 2: // Double ring
-          angle = (i / count) * Math.PI * 2;
-          speed = (i < count / 2) ? 4.5 : 2.5;
-          break;
-        case 3: // Flower petals
-          const petalCount = 5 + Math.floor(Math.random() * 4);
-          const petal = i % petalCount;
-          angle = (petal / petalCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-          speed = 2 + Math.random() * 4;
-          break;
-        case 4: { // Heart ❤️
-          const t = Math.random() * Math.PI * 2;
-          const scale = 0.16;
-          const hx = 16 * Math.pow(Math.sin(t), 3);
-          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-          angle = Math.atan2(hy, hx);
-          speed = Math.sqrt(hx*hx + hy*hy) * scale * (3 + Math.random() * 3);
-          break;
-        }
-        default: // Willow
-          angle = (Math.random() - 0.5) * Math.PI;
-          speed = Math.random() * 3 + 1.5;
-          break;
-      }
-
-      const vx = Math.cos(angle) * speed;
-      const vy = Math.sin(angle) * speed;
-      const hueShift = (Math.random() - 0.5) * 30;
-      const c = color.replace(/hsl\(([\d.]+)/, (_, h) => `hsl(${parseFloat(h) + hueShift}`);
-      const life = 35 + Math.floor(Math.random() * 45);
-      const size = 1.2 + Math.random() * 2.5;
-
-      particles.push(new Particle(x, y, vx, vy, c, life, size, []));
-    }
-
-    // Bright core: fewer particles
-    for (let i = 0; i < 6; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 1.5;
-      particles.push(new Particle(
-        x, y,
-        Math.cos(angle) * speed,
-        Math.sin(angle) * speed,
-        'rgba(255,255,255,1)',
-        6 + Math.random() * 8,
-        1 + Math.random() * 2,
-        []
-      ));
-    }
-
-    return particles;
-  }
-
-  // --- Floating ember ---
-  class Ember {
-    constructor(x, y) {
-      this.x = x + (Math.random() - 0.5) * 20;
-      this.y = y;
-      this.vx = (Math.random() - 0.5) * 0.6;
-      this.vy = -0.3 - Math.random() * 1.2;
-      this.life = 80 + Math.random() * 120;
-      this.maxLife = this.life;
-      this.size = 0.6 + Math.random() * 2;
-      this.hue = 30 + Math.random() * 30;
-      this.wobble = Math.random() * Math.PI * 2;
-      this.wobbleSpeed = 0.02 + Math.random() * 0.04;
-      this.wobbleAmp = 0.3 + Math.random() * 0.8;
-    }
-    update() {
-      this.wobble += this.wobbleSpeed;
-      this.x += this.vx + Math.sin(this.wobble) * this.wobbleAmp;
-      this.y += this.vy;
-      this.life--;
-    }
-    draw(ctx) {
-      const alpha = Math.max(0, this.life / this.maxLife);
-      const flicker = 0.5 + 0.5 * Math.sin(this.wobble * 3);
-      const a = alpha * flicker;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-      ctx.fillStyle = `hsla(${this.hue}, 100%, 70%, ${a})`;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
-      ctx.fillStyle = `hsla(${this.hue}, 100%, 70%, ${a * 0.15})`;
-      ctx.fill();
-    }
-    get alive() { return this.life > 0; }
-  }
-
-  // --- Engine ---
-  const engine = {
-    rockets: [],
-    particles: [],
-    embers: [],
-    autoTimer: 0,
-    nextAuto: 0,
-    cakeEmberTimer: 0,
-
-    reset() {
-      this.rockets = [];
-      this.particles = [];
-      this.embers = [];
-      this.nextAuto = performance.now() + 2000;
-    },
-
-    launch(x, y) {
-      const startX = x + (Math.random() - 0.5) * 60;
-      const startY = fwCanvas.height + 20;
-      const targetX = x + (Math.random() - 0.5) * 80;
-      const targetY = Math.max(y, fwCanvas.height * 0.1);
-      this.rockets.push(new Rocket(startX, startY, targetX, targetY));
-    },
-
-    burst(x, y) {
-      const hue = Math.random() * 360;
-      const color = `hsl(${hue}, 95%, 58%)`;
-      this.particles.push(...createBurst(x, y, color));
-    },
-
-    grandFinale() {
-      const cx = fwCanvas.width / 2;
-      const w = fwCanvas.width;
-      const h = fwCanvas.height;
-      // Multiple bursts across the sky
-      const positions = [];
-      for (let i = 0; i < 5; i++) {
-        positions.push({
-          x: w * 0.1 + Math.random() * w * 0.8,
-          y: h * 0.08 + Math.random() * h * 0.45
-        });
-      }
-      // Staggered launch
-      positions.forEach((pos, i) => {
-        setTimeout(() => {
-          if (i < 4) {
-            engine.launch(pos.x, pos.y + h * 0.4);
-            setTimeout(() => engine.burst(pos.x, pos.y), 400 + Math.random() * 300);
-          } else {
-            engine.launch(pos.x, pos.y + h * 0.4);
-            setTimeout(() => engine.burst(pos.x, pos.y), 300 + Math.random() * 200);
-          }
-        }, i * 150);
-      });
-    },
-
-    update() {
-      // Auto launch
-      const now = performance.now();
-      if (now >= this.nextAuto) {
-        const autoX = fwCanvas.width * 0.1 + Math.random() * fwCanvas.width * 0.8;
-        const autoY = fwCanvas.height * 0.08 + Math.random() * fwCanvas.height * 0.4;
-        this.launch(autoX, autoY + fwCanvas.height * 0.3);
-        setTimeout(() => this.burst(autoX, autoY), 400 + Math.random() * 300);
-        this.nextAuto = now + 3500 + Math.random() * 5000;
-      }
-
-      // Cake embers - floating sparkles from candle area
-      this.cakeEmberTimer++;
-      if (this.cakeEmberTimer > 12 && this.embers.length < 15) {
-        const cakeEl = document.querySelector('.candle-glow');
-        if (cakeEl) {
-          const rect = cakeEl.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height * 0.5;
-          this.embers.push(new Ember(cx, cy));
-        }
-        this.cakeEmberTimer = 0;
-      }
-
-      // Update rockets
-      for (const r of this.rockets) r.update();
-      for (let i = this.rockets.length - 1; i >= 0; i--) {
-        if (!this.rockets[i].alive) {
-          const r = this.rockets[i];
-          this.burst(r.x, r.y);
-          this.rockets.splice(i, 1);
-        }
-      }
-
-      // Update particles
-      for (const p of this.particles) p.update();
-      this.particles = this.particles.filter(p => p.alive);
-
-      // Update embers
-      for (const e of this.embers) e.update();
-      this.embers = this.embers.filter(e => e.alive);
-    },
-
-    draw(ctx) {
-      // Fully clear canvas each frame — trails come from particle history, not overlay
-      ctx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
-
-      for (const r of this.rockets) r.draw(ctx);
-      for (const p of this.particles) p.draw(ctx);
-      for (const e of this.embers) e.draw(ctx);
-    }
-  };
-
-  // ══════════════════════════════════════════
-  // RENDER LOOP
-  // ══════════════════════════════════════════
-  function animate() {
-    engine.update();
-    engine.draw(fwCtx);
-    requestAnimationFrame(animate);
-  }
-
-  // ══════════════════════════════════════════
-  // EVENT HANDLERS
-  // ══════════════════════════════════════════
-  function handleClick(e) {
-    // Don't fire if clicking the button (handled separately)
-    if (e.target.closest('#fireworkBtn')) return;
-    engine.launch(e.clientX, e.clientY + fwCanvas.height * 0.3);
-    setTimeout(() => engine.burst(e.clientX, e.clientY), 350 + Math.random() * 250);
-  }
-
-  function handleTouch(e) {
-    if (e.target.closest('#fireworkBtn')) return;
-    const touch = e.touches[0];
-    if (touch) {
-      engine.launch(touch.clientX, touch.clientY + fwCanvas.height * 0.3);
-      setTimeout(() => engine.burst(touch.clientX, touch.clientY), 350 + Math.random() * 250);
+function create3DTextBurst(text, cx, cy, cz) {
+  const offCanvas=document.createElement('canvas');
+  const offCtx=offCanvas.getContext('2d');
+  const fs=80;
+  offCtx.font=`bold ${fs}px "PingFang SC","Microsoft YaHei","微软雅黑",sans-serif`;
+  const m=offCtx.measureText(text);
+  const tw=m.width,th=fs;
+  offCanvas.width=tw+20;offCanvas.height=th+20;
+  offCtx.fillStyle='#FFF';
+  offCtx.font=`bold ${fs}px "PingFang SC","Microsoft YaHei","微软雅黑",sans-serif`;
+  offCtx.fillText(text,10,th-5);
+  const img=offCtx.getImageData(0,0,offCanvas.width,offCanvas.height);
+  const px=img.data;
+  const pts=[];
+  for(let y=0;y<offCanvas.height;y+=3){
+    for(let x=0;x<offCanvas.width;x+=3){
+      const idx=(y*offCanvas.width+x)*4;
+      if(px[idx+3]>100) pts.push({x:cx-tw/2+x,y:cy-th/2+y});
     }
   }
-
-  function handleBtnClick(e) {
-    e.stopPropagation();
-    engine.grandFinale();
-    // Button spark effect
-    spawnBtnSparks(e);
+  const parts=[];
+  const s=0.06;
+  for(const pt of pts){
+    const px3=(pt.x-cx)*s+cx,py3=cy+(cy-pt.y)*s;
+    const p=new Particle3D(px3,py3,cz,0,0,0,new THREE.Color('hsl(48,100%,62%)'),300,0.08);
+    p.holdPhase=true;parts.push(p);
   }
-
-  function spawnBtnSparks(e) {
-    const btn = e.currentTarget;
-    const rect = btn.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const count = 20;
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-      const spark = document.createElement('div');
-      spark.className = 'btn-spark';
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 30 + Math.random() * 70;
-      spark.style.cssText = `
-        left: ${cx}px; top: ${cy}px;
-        --sx: ${Math.cos(angle) * dist}px;
-        --sy: ${Math.sin(angle) * dist}px;
-        background: hsl(${Math.random() * 60 + 30}, 100%, ${50 + Math.random() * 40}%);
-        width: ${3 + Math.random() * 5}px;
-        height: ${3 + Math.random() * 5}px;
-        animation-duration: ${0.5 + Math.random() * 0.6}s;
-      `;
-      fragment.appendChild(spark);
+  setTimeout(()=>{
+    for(const p of parts){
+      if(!p.alive)continue;p.holdPhase=false;
+      const a=Math.random()*Math.PI*2,phi=Math.random()*Math.PI*0.5;
+      const spd=0.01+Math.random()*0.05;
+      p.vx=Math.cos(a)*Math.cos(phi)*spd;p.vy=Math.sin(phi)*spd;p.vz=Math.sin(a)*Math.cos(phi)*spd;
+      p.life=Math.min(p.life,60+Math.random()*40);
     }
-    document.body.appendChild(fragment);
-    // Clean up
-    setTimeout(() => {
-      document.querySelectorAll('.btn-spark').forEach(el => el.remove());
-    }, 1200);
+  },2500);
+  return parts;
+}
+
+function createHeartBurst(cx, cy, cz) {
+  const parts=[];
+  const cnt=isMobile?55:130;
+  const s=0.01;
+  for(let i=0;i<cnt;i++){
+    const t=Math.random()*Math.PI*2;
+    const hx=16*Math.pow(Math.sin(t),3);
+    const hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    const hue=330+Math.random()*30;
+    const p=new Particle3D(cx+hx*s,cy+hy*s,cz+(Math.random()-0.5)*0.3,0,0,0,new THREE.Color(`hsl(${hue},90%,60%)`),120,0.06);
+    p.holdPhase=true;parts.push(p);
   }
+  setTimeout(()=>{
+    for(const p of parts){
+      if(!p.alive)continue;p.holdPhase=false;
+      const a=Math.random()*Math.PI*2,spd=0.008+Math.random()*0.04;
+      p.vx=Math.cos(a)*spd;p.vy=spd*0.7;p.vz=(Math.random()-0.5)*spd;
+      p.life=40+Math.random()*50;
+    }
+  },2000);
+  return parts;
+}
 
-  // ══════════════════════════════════════════
-  // BIRTHDAY SONG (Web Audio API)
-  // ══════════════════════════════════════════
-  let audioCtx = null;
-  let musicPlaying = false;
-  let musicLoop = null;
+const particles3DGroup = new THREE.Group();
+scene.add(particles3DGroup);
+let lastParticleRebuild = 0;
 
-  const happyBirthdayNotes = [
-    { f: 523, d: 0.35 }, { f: 523, d: 0.35 }, { f: 587, d: 0.7 }, { f: 523, d: 0.7 }, { f: 698, d: 0.7 }, { f: 659, d: 1.2 },
-    { f: 523, d: 0.35 }, { f: 523, d: 0.35 }, { f: 587, d: 0.7 }, { f: 523, d: 0.7 }, { f: 784, d: 0.7 }, { f: 698, d: 1.2 },
-    { f: 523, d: 0.35 }, { f: 523, d: 0.35 }, { f: 1047, d: 0.7 }, { f: 880, d: 0.7 }, { f: 698, d: 0.7 }, { f: 659, d: 0.7 }, { f: 587, d: 1.2 },
-    { f: 932, d: 0.35 }, { f: 932, d: 0.35 }, { f: 880, d: 0.7 }, { f: 698, d: 0.7 }, { f: 784, d: 0.7 }, { f: 698, d: 1.5 }
+function rebuild3DParticleGeometry() {
+  while(particles3DGroup.children.length>0){
+    const c=particles3DGroup.children[0];
+    if(c.geometry)c.geometry.dispose();
+    if(c.material)c.material.dispose();
+    particles3DGroup.remove(c);
+  }
+  if(threeDParticles.length===0)return;
+  const cnt=threeDParticles.length;
+  const pos=new Float32Array(cnt*3);
+  const cols=new Float32Array(cnt*3);
+  for(let i=0;i<cnt;i++){
+    const p=threeDParticles[i];
+    pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;
+    cols[i*3]=p.color.r;cols[i*3+1]=p.color.g;cols[i*3+2]=p.color.b;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
+  const mat=new THREE.PointsMaterial({
+    size:0.08,vertexColors:true,
+    blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.9,
+  });
+  const pts=new THREE.Points(geo,mat);
+  pts.renderOrder=2;pts.frustumCulled=false;
+  particles3DGroup.add(pts);
+}
+
+// ═══════════════════════════════════════
+// 2D FIREWORK ENGINE
+// ═══════════════════════════════════════
+function resizeFwCanvas() { fwCanvas.width=window.innerWidth; fwCanvas.height=window.innerHeight; }
+
+class Particle2D {
+  constructor(x,y,vx,vy,color,life,size){
+    this.x=x;this.y=y;this.vx=vx;this.vy=vy;this.color=color;
+    this.life=life;this.maxLife=life;this.size=size;
+    this.trail=[];this.gravity=0.04;this.friction=0.985;
+  }
+  update(){
+    if(this.life%2===0){this.trail.push({x:this.x,y:this.y,life:6});if(this.trail.length>6)this.trail.shift();}
+    for(const t of this.trail)t.life--;
+    this.vx*=this.friction;this.vy*=this.friction;this.vy+=this.gravity;
+    this.x+=this.vx;this.y+=this.vy;this.life--;
+  }
+  draw(ctx){
+    const alpha=Math.max(0,this.life/this.maxLife);
+    for(let i=0;i<this.trail.length;i++){
+      const t=this.trail[i];if(t.life<=0)continue;
+      const ta=(t.life/6)*alpha*0.5;
+      ctx.beginPath();ctx.arc(t.x,t.y,this.size*0.5,0,Math.PI*2);
+      ctx.fillStyle=this.color.replace('1)',ta+')');ctx.fill();
+    }
+    ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fillStyle=this.color.replace('1)',alpha+')');ctx.fill();
+  }
+  get alive(){return this.life>0;}
+}
+
+class Rocket2D {
+  constructor(sx,sy,tx,ty){
+    this.x=sx;this.y=sy;this.targetX=tx;this.targetY=ty;
+    const dx=tx-sx,dy=ty-sy,dist=Math.sqrt(dx*dx+dy*dy);
+    const speed=8+Math.random()*4;
+    this.vx=(dx/dist)*speed;this.vy=(dy/dist)*speed;
+    this.trail=[];this.alive=true;
+  }
+  update(){
+    this.trail.push({x:this.x,y:this.y,life:8});if(this.trail.length>10)this.trail.shift();
+    for(const t of this.trail)t.life--;
+    this.x+=this.vx;this.y+=this.vy;
+    const dx=this.x-this.targetX,dy=this.y-this.targetY;
+    if(Math.sqrt(dx*dx+dy*dy)<15||this.y<=this.targetY||this.x<0||this.x>fwCanvas.width||this.y<-50)this.alive=false;
+  }
+  draw(ctx){
+    for(let i=0;i<this.trail.length;i++){
+      const t=this.trail[i];if(t.life<=0)continue;
+      ctx.beginPath();ctx.arc(t.x,t.y,1.5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,220,150,${(t.life/8)*0.6})`;ctx.fill();
+    }
+    ctx.beginPath();ctx.arc(this.x,this.y,3,0,Math.PI*2);ctx.fillStyle='#FFF';ctx.fill();
+  }
+}
+
+function create2DBurst(x,y,color){
+  const parts=[];
+  const cnt=isMobile?28:48+Math.floor(Math.random()*28);
+  const bt=Math.floor(Math.random()*6);
+  for(let i=0;i<cnt;i++){
+    let angle,speed;
+    switch(bt){
+      case 0:angle=Math.random()*Math.PI*2;speed=Math.random()*5+2;break;
+      case 1:angle=(i/cnt)*Math.PI*2;speed=3.5+Math.random()*1.5;break;
+      case 2:angle=(i/cnt)*Math.PI*2;speed=(i<cnt/2)?4.5:2.5;break;
+      case 3:{const pc=5+Math.floor(Math.random()*4);angle=((i%pc)/pc)*Math.PI*2+(Math.random()-0.5)*0.4;speed=2+Math.random()*4;break;}
+      case 4:{const t=Math.random()*Math.PI*2,s=0.16;const hx=16*Math.pow(Math.sin(t),3);const hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));angle=Math.atan2(hy,hx);speed=Math.sqrt(hx*hx+hy*hy)*s*(3+Math.random()*3);break;}
+      default:angle=(Math.random()-0.5)*Math.PI;speed=Math.random()*3+1.5;break;
+    }
+    const hs=(Math.random()-0.5)*30;
+    parts.push(new Particle2D(x,y,Math.cos(angle)*speed,Math.sin(angle)*speed,color.replace(/hsl\(([\d.]+)/,(_,h)=>`hsl(${parseFloat(h)+hs}`),35+Math.floor(Math.random()*45),1.2+Math.random()*2.5));
+  }
+  for(let i=0;i<6;i++){
+    const a=Math.random()*Math.PI*2,sp=Math.random()*1.5;
+    parts.push(new Particle2D(x,y,Math.cos(a)*sp,Math.sin(a)*sp,'rgba(255,255,255,1)',6+Math.random()*8,1+Math.random()*2));
+  }
+  return parts;
+}
+
+const engine2D = {
+  rockets:[],particles:[],nextAuto:0,
+  reset(){this.rockets=[];this.particles=[];this.nextAuto=performance.now()+2000;},
+  launch(x,y){
+    const sx=x+(Math.random()-0.5)*60,sy=fwCanvas.height+20;
+    const tx=x+(Math.random()-0.5)*80,ty=Math.max(y,fwCanvas.height*0.08);
+    this.rockets.push(new Rocket2D(sx,sy,tx,ty));
+  },
+  burst(x,y){this.particles.push(...create2DBurst(x,y,`hsl(${Math.random()*360},95%,58%)`));},
+  grandFinale(){
+    const w=fwCanvas.width,h=fwCanvas.height;
+    for(let i=0;i<5;i++){
+      const px=w*0.1+Math.random()*w*0.8,py=h*0.08+Math.random()*h*0.45;
+      setTimeout(()=>{this.launch(px,py+h*0.4);setTimeout(()=>this.burst(px,py),300+Math.random()*200);},i*150);
+    }
+  },
+  update(){
+    const now=performance.now();
+    if(now>=this.nextAuto){
+      const ax=fwCanvas.width*0.15+Math.random()*fwCanvas.width*0.7,ay=fwCanvas.height*0.08+Math.random()*fwCanvas.height*0.35;
+      this.launch(ax,ay+fwCanvas.height*0.3);
+      setTimeout(()=>this.burst(ax,ay),400+Math.random()*300);
+      this.nextAuto=now+3500+Math.random()*5000;
+    }
+    for(const r of this.rockets)r.update();
+    for(let i=this.rockets.length-1;i>=0;i--){if(!this.rockets[i].alive){const r=this.rockets[i];this.burst(r.x,r.y);this.rockets.splice(i,1);}}
+    for(const p of this.particles)p.update();
+    this.particles=this.particles.filter(p=>p.alive);
+  },
+  draw(ctx){ctx.clearRect(0,0,fwCanvas.width,fwCanvas.height);for(const r of this.rockets)r.draw(ctx);for(const p of this.particles)p.draw(ctx);}
+};
+
+// ═══════════════════════════════════════
+// AUDIO — Correct Happy Birthday melody with rich bell sound
+// ═══════════════════════════════════════
+let audioCtx = null, musicPlaying = false, musicLoop = null;
+
+// Standard "Happy Birthday" melody (C major)
+const happyBirthdayNotes = [
+  // "Happy birthday to you" — G4 G4 A4 G4 C5 B4
+  { f: 392, d: 0.38 }, { f: 392, d: 0.38 }, { f: 440, d: 0.75 }, { f: 392, d: 0.75 }, { f: 523, d: 0.75 }, { f: 494, d: 1.4 },
+  // "Happy birthday to you" — G4 G4 A4 G4 D5 C5
+  { f: 392, d: 0.38 }, { f: 392, d: 0.38 }, { f: 440, d: 0.75 }, { f: 392, d: 0.75 }, { f: 587, d: 0.75 }, { f: 523, d: 1.4 },
+  // "Happy birthday dear XX" — G4 G4 G5 E5 C5 B4 A4
+  { f: 392, d: 0.38 }, { f: 392, d: 0.38 }, { f: 784, d: 0.75 }, { f: 659, d: 0.75 }, { f: 523, d: 0.75 }, { f: 494, d: 0.75 }, { f: 440, d: 1.4 },
+  // "Happy birthday to you" — F5 F5 E5 C5 D5 C5
+  { f: 698, d: 0.38 }, { f: 698, d: 0.38 }, { f: 659, d: 0.75 }, { f: 523, d: 0.75 }, { f: 587, d: 0.75 }, { f: 523, d: 1.6 },
+];
+
+function createBellTone(ctx, freq, startTime, duration) {
+  // Rich bell-like tone using additive synthesis
+  const harmonics = [
+    { mult: 1.0, amp: 0.22 },
+    { mult: 2.0, amp: 0.12 },
+    { mult: 3.0, amp: 0.06 },
+    { mult: 4.07, amp: 0.03 },
+    { mult: 5.14, amp: 0.015 },
   ];
 
-  function playNote(ctx, freq, startTime, duration) {
+  // Soft sub-bass for warmth
+  const subOsc = ctx.createOscillator();
+  const subGain = ctx.createGain();
+  subOsc.type = 'sine';
+  subOsc.frequency.value = freq * 0.5;
+  subGain.gain.setValueAtTime(0, startTime);
+  subGain.gain.linearRampToValueAtTime(0.06, startTime + 0.02);
+  subGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.5);
+  subOsc.connect(subGain);
+  subGain.connect(ctx.destination);
+  subOsc.start(startTime);
+  subOsc.stop(startTime + duration);
+
+  // Bell harmonics
+  for (const h of harmonics) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.15, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.type = 'sine';
+    osc.frequency.value = freq * h.mult;
+
+    // ADSR envelope for bell
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(h.amp, startTime + 0.008); // fast attack
+    gain.gain.setValueAtTime(h.amp, startTime + 0.04); // tiny hold
+    gain.gain.exponentialRampToValueAtTime(h.amp * 0.55, startTime + 0.15); // decay
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration); // release
+
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(startTime);
     osc.stop(startTime + duration);
   }
+}
 
-  function playBirthdaySong() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const now = audioCtx.currentTime;
-    let t = now;
-    for (const note of happyBirthdayNotes) {
-      playNote(audioCtx, note.f, t, note.d);
-      // Harmony note a third below
-      playNote(audioCtx, note.f * 0.63, t + 0.02, note.d * 0.8);
-      t += note.d;
-    }
-    return t - now; // total duration
+// Subtle reverb via delay
+let reverbNode = null;
+function getReverb(ctx) {
+  if (reverbNode) return reverbNode;
+  const delay = ctx.createDelay(0.3);
+  delay.delayTime.value = 0.08;
+  const feedback = ctx.createGain();
+  feedback.gain.value = 0.2;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 3000;
+  delay.connect(feedback);
+  feedback.connect(filter);
+  filter.connect(delay);
+  reverbNode = delay;
+  return reverbNode;
+}
+
+function playBirthdaySong() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const now = audioCtx.currentTime;
+  const rev = getReverb(audioCtx);
+  let t = now;
+  for (const note of happyBirthdayNotes) {
+    createBellTone(audioCtx, note.f, t, note.d);
+    // Soft harmony (third below)
+    createBellTone(audioCtx, note.f * 0.63, t + 0.03, note.d * 0.6);
+    t += note.d;
   }
+  // Connect reverb to output
+  try { rev.connect(audioCtx.destination); } catch(e) {}
+  return t - now;
+}
 
-  function startMusic() {
-    if (musicPlaying) return;
-    musicPlaying = true;
-    document.getElementById('muteBtn').classList.remove('muted');
-    document.getElementById('muteBtn').textContent = '🔊';
-    function loop() {
-      if (!musicPlaying) return;
-      const duration = playBirthdaySong();
-      musicLoop = setTimeout(loop, duration * 1000 + 1500);
-    }
-    loop();
+function startMusic() {
+  if (musicPlaying) return;
+  musicPlaying = true;
+  muteBtn.classList.remove('muted');
+  muteBtn.textContent = '🔊';
+  function loop() {
+    if (!musicPlaying) return;
+    const duration = playBirthdaySong();
+    musicLoop = setTimeout(loop, duration * 1000 + 2000);
   }
+  loop();
+}
 
-  function stopMusic() {
-    musicPlaying = false;
-    if (musicLoop) clearTimeout(musicLoop);
-    document.getElementById('muteBtn').classList.add('muted');
-    document.getElementById('muteBtn').textContent = '🔇';
-  }
+function stopMusic() {
+  musicPlaying = false;
+  if (musicLoop) clearTimeout(musicLoop);
+  muteBtn.classList.add('muted');
+  muteBtn.textContent = '🔇';
+}
 
-  function toggleMusic() {
-    if (musicPlaying) stopMusic();
-    else startMusic();
-  }
+function toggleMusic() {
+  if (musicPlaying) stopMusic(); else startMusic();
+}
 
-  // ══════════════════════════════════════════
-  // WISH SYSTEM (shooting star click)
-  // ══════════════════════════════════════════
-  const wishMessages = [
-    '愿你的每一天都充满欢笑，每一个梦想都能开花结果。',
-    '不管几岁，快乐万岁！笨蛋小刘永远是最可爱的。',
-    '愿你眼中有光，心中有火，永远保持这份天真烂漫。',
-    '星星为你点灯，烟花为你绽放，全世界都在祝你生日快乐。',
-    '愿你吃嘛嘛香，睡嘛嘛甜，每天都过得闪闪发光。',
-    '愿你被世界温柔以待，所有的美好都如约而至。',
-    '新的一岁，愿你遇到更好的人，看更美的风景。'
-  ];
+// ═══════════════════════════════════════
+// WISH SYSTEM
+// ═══════════════════════════════════════
+const wishMessages = [
+  '小刘，愿你的每一天都充满欢笑，每一个梦想都能开花结果。',
+  '不管几岁，快乐万岁！笨蛋小刘永远是最可爱的。',
+  '小刘，愿你眼中有光，心中有火，永远保持这份天真烂漫。',
+  '星星为你点灯，烟花为你绽放，全世界都在祝你生日快乐。',
+  '小刘，愿你吃嘛嘛香，睡嘛嘛甜，每天都过得闪闪发光。',
+  '愿你被世界温柔以待，所有的美好都如约而至。',
+  '新的一岁，愿你遇到更好的人，看更美的风景。',
+  '小刘，22岁的天空更广阔，愿你展翅高飞，无所畏惧！',
+  '生日快乐！愿你的笑容永远像今天这样灿烂。',
+  '小刘，愿你的生活像蛋糕一样甜，像烟花一样绚烂！',
+  '这一岁，愿你勇敢去爱，大胆去梦，放肆去闯！',
+  '小刘，你值得世间所有美好，生日快乐呀～',
+  '也许世界很复杂，但今天的你只需要快乐。22岁快乐！',
+  '小刘，愿你像星星一样，在自己的轨道上闪闪发光。',
+  '生日快乐笨蛋小刘！愿你的小世界永远温暖明亮。',
+];
+function showWish() { wishText.textContent=wishMessages[Math.floor(Math.random()*wishMessages.length)];wishOverlay.style.display='flex'; }
+function hideWish() { wishOverlay.style.display='none'; }
 
-  function showWish() {
-    const overlay = document.getElementById('wishOverlay');
-    const text = document.getElementById('wishText');
-    text.textContent = wishMessages[Math.floor(Math.random() * wishMessages.length)];
-    overlay.style.display = 'flex';
-  }
+// ═══════════════════════════════════════
+// RAYCASTER
+// ═══════════════════════════════════════
+const raycaster = new THREE.Raycaster();
+raycaster.params.Points.threshold = 0.2;
+const mouse = new THREE.Vector2();
 
-  function hideWish() {
-    document.getElementById('wishOverlay').style.display = 'none';
-  }
+function getCandleIntersection(cx, cy) {
+  mouse.x = (cx / window.innerWidth) * 2 - 1;
+  mouse.y = -(cy / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  return raycaster.intersectObjects(candleMeshesForRaycaster, false);
+}
 
-  // ══════════════════════════════════════════
-  // FIREWORK TEXT — particles form characters
-  // ══════════════════════════════════════════
-  function createTextBurst(text, cx, cy) {
-    const offCanvas = document.createElement('canvas');
-    const offCtx = offCanvas.getContext('2d');
-    const fontSize = 80;
-    offCtx.font = `bold ${fontSize}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
-    const metrics = offCtx.measureText(text);
-    const tw = metrics.width;
-    const th = fontSize;
-    offCanvas.width = tw + 20;
-    offCanvas.height = th + 20;
-    offCtx.fillStyle = '#FFF';
-    offCtx.font = `bold ${fontSize}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
-    offCtx.fillText(text, 10, th - 5);
+// ═══════════════════════════════════════
+// DANMAKU
+// ═══════════════════════════════════════
+const danmakuMessages = [
+  '🎂 小刘，22岁生日快乐！','✨ 小刘，天天开心！','💝 不管几岁快乐万岁！',
+  '💫 小刘，所愿皆成真！','🌸 新的一岁更精彩！','🎆 生日快乐呀！',
+  '🌟 你是最棒的！','🍰 吃嘛嘛香！','🎉 永远可爱永远被爱！',
+  '🎈 小刘，Happy Birthday!','💐 天天都有好心情！','🌻 向阳而生！',
+  '🎀 22岁闪闪发光！','🦋 自由自在做自己！','🍀 小刘，好运连连！',
+  '🔥 小刘，今天你最大！','💕 永远被爱包围！','👑 生日快乐笨蛋小刘！',
+  '✨ 愿每一天都闪闪发光！','🎵 小刘，听歌许愿吧～','💎 你是独一无二的！',
+  '🌙 晚安也要开心哦！','🎪 生活是一场奇妙冒险！','🍬 甜甜的小刘甜甜的22岁！',
+  '💖 小刘，世界因你而美好！','🌈 雨后总有彩虹！','🎁 今天许的愿都会实现！',
+  '🕯️ 小刘，吹蜡烛啦！','🌠 流星也来祝你生日快乐！','🥳 22岁冲鸭！',
+];
+let danmakuTimer = 0;
+function spawnDanmaku() {
+  const msg = danmakuMessages[Math.floor(Math.random()*danmakuMessages.length)];
+  const el = document.createElement('div');
+  el.className = 'danmaku'; el.textContent = msg;
+  const top = 8 + Math.random() * 72;
+  const duration = 7 + Math.random() * 12;
+  const hue = Math.random() * 360;
+  el.style.cssText = `top:${top}%;font-size:${0.8+Math.random()*0.7}rem;color:hsl(${hue},80%,75%);animation-duration:${duration}s;`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), duration * 1000 + 500);
+}
 
-    const imageData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
-    const pixels = imageData.data;
-    const step = 2; // denser sampling for clearer text
-    const points = [];
-    for (let y = 0; y < offCanvas.height; y += step) {
-      for (let x = 0; x < offCanvas.width; x += step) {
-        const idx = (y * offCanvas.width + x) * 4;
-        if (pixels[idx + 3] > 100) {
-          points.push({
-            x: cx - tw/2 + x,
-            y: cy - th/2 + y
-          });
-        }
-      }
-    }
+// ═══════════════════════════════════════
+// EVENT HANDLERS
+// ═══════════════════════════════════════
+function handleClick(e) {
+  if (e.target.closest('#muteBtn') || e.target.closest('#wishOverlay') ||
+      e.target.closest('#fireworkBtn')) return;
 
-    // Phase 1: particles hold position (zero velocity) — visible text!
-    const particles = [];
-    for (const pt of points) {
-      const p = new Particle(
-        pt.x, pt.y,
-        0, 0, // stand still
-        `hsla(48, 100%, 62%, 1)`, // warm gold
-        280, // very long life for hold phase
-        1.5 + Math.random() * 2,
-        []
-      );
-      p.gravity = 0; // no falling during hold
-      p.holdPhase = true;
-      particles.push(p);
-    }
-
-    // Phase 2: after 2.5s, burst outward
-    setTimeout(() => {
-      for (const p of particles) {
-        if (!p.alive) continue;
-        p.holdPhase = false;
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 0.4 + Math.random() * 2.5;
-        p.vx = Math.cos(angle) * speed;
-        p.vy = Math.sin(angle) * speed;
-        p.gravity = 0.03;
-        p.life = Math.min(p.life, 50 + Math.random() * 30);
-      }
-    }, 2500);
-
-    return particles;
-  }
-
-  // ══════════════════════════════════════════
-  // INIT
-  // ══════════════════════════════════════════
-  function init() {
-    resizeStarCanvas();
-    resizeFwCanvas();
-    engine.reset();
-    drawStars();
-    animate();
-
-    window.addEventListener('resize', () => {
-      resizeStarCanvas();
-      resizeFwCanvas();
-    });
-
-    // Click: firework OR catch shooting star
-    document.addEventListener('click', (e) => {
-      // Don't fire on UI elements
-      if (e.target.closest('#muteBtn') || e.target.closest('#wishOverlay') ||
-          e.target.closest('.candle')) return;
-      // Check if clicked near a shooting star
-      let caughtStar = false;
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const ss = shootingStars[i];
-        const dx = e.clientX - ss.x;
-        const dy = e.clientY - ss.y;
-        const catchRadius = ss.isWishStar ? 100 : 50;
-        if (Math.sqrt(dx*dx + dy*dy) < catchRadius) {
-          caughtStar = true;
-          shootingStars.splice(i, 1);
-          showWish();
-          // Burst a special golden firework at star position
-          setTimeout(() => engine.burst(ss.x, ss.y), 100);
-          break;
-        }
-      }
-      if (!caughtStar) handleClick(e);
-    });
-    document.addEventListener('touchstart', handleTouch, { passive: true });
-    document.getElementById('fireworkBtn').addEventListener('click', handleBtnClick);
-
-    // Mute button
-    document.getElementById('muteBtn').addEventListener('click', toggleMusic);
-
-    // Wish overlay close
-    document.getElementById('wishClose').addEventListener('click', hideWish);
-    document.getElementById('wishOverlay').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) hideWish();
-    });
-
-    // Candle click: toggle light/blow out
-    document.querySelectorAll('.candle').forEach(candle => {
-      candle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        candle.classList.toggle('out');
-        // If all candles blown out, trigger a special moment
-        const allOut = document.querySelectorAll('.candle.out').length === 2;
+  // Candle click via raycaster
+  const intersects = getCandleIntersection(e.clientX, e.clientY);
+  if (intersects.length > 0) {
+    const cMesh = intersects[0].object;
+    if (cMesh.name === 'candle' && cMesh.userData.candleIndex !== undefined) {
+      const cd = candleDataArr[cMesh.userData.candleIndex];
+      if (cd) {
+        cd.lit = !cd.lit;
+        cd.flameMesh.visible = cd.lit;
+        cd.glowSprite.visible = cd.lit;
+        // Check all-out
+        const allOut = candleDataArr.every(c => !c.lit);
         if (allOut) {
           setTimeout(() => {
-            engine.grandFinale();
-            // Firework text after grand finale settles
-            setTimeout(() => {
-              const cy = fwCanvas.height * 0.3;
-              // Left + right side
-              engine.particles.push(...createTextBurst('生日', fwCanvas.width * 0.2, cy));
-              engine.particles.push(...createTextBurst('快乐', fwCanvas.width * 0.8, cy));
-            }, 2000);
+            engine2D.grandFinale();
+            threeDParticles.push(...create3DTextBurst('生日', -1.5, tierFrostingYs[2] + 3, 0));
+            threeDParticles.push(...create3DTextBurst('快乐', 1.5, tierFrostingYs[2] + 3, 0));
+            threeDParticles.push(...createHeartBurst(0, tierFrostingYs[2] + 2, 0));
+            rebuild3DParticleGeometry();
           }, 600);
         }
-        // If relit after all were out, do nothing special
-      });
-    });
-
-    // Start music on first user interaction
-    const startMusicOnce = () => {
-      startMusic();
-      document.removeEventListener('click', startMusicOnce);
-      document.removeEventListener('touchstart', startMusicOnce);
-    };
-    document.addEventListener('click', startMusicOnce);
-    document.addEventListener('touchstart', startMusicOnce);
-
-    // Initial grand finale after load
-    setTimeout(() => engine.grandFinale(), 800);
-
-    // Occasional firework text (every ~30s), left or right
-    setInterval(() => {
-      if (Math.random() < 0.4) {
-        const side = Math.random() > 0.5;
-        const cx = side ? fwCanvas.width * 0.22 : fwCanvas.width * 0.78;
-        const cy = fwCanvas.height * 0.22 + Math.random() * fwCanvas.height * 0.2;
-        engine.particles.push(...createTextBurst('生日快乐', cx, cy));
       }
-    }, 25000);
-
-    // ── DANMAKU: floating blessings ──
-    const danmakuMessages = [
-      '🎂 笨蛋小刘生日快乐！', '✨ 22岁要天天开心！', '🎉 永远可爱永远被爱！',
-      '💫 所愿皆成真！', '🌸 新的一岁更精彩！', '🎆 生日快乐呀！',
-      '💝 不管几岁快乐万岁！', '🌟 你是最棒的！', '🍰 吃嘛嘛香！',
-      '🎈 Happy Birthday!', '💐 天天都有好心情！', '🌻 向阳而生！',
-      '🎀 22岁闪闪发光！', '🦋 自由自在做自己！', '🍀 好运连连！'
-    ];
-    let danmakuTimer = 0;
-    function spawnDanmaku() {
-      const msg = danmakuMessages[Math.floor(Math.random() * danmakuMessages.length)];
-      const el = document.createElement('div');
-      el.className = 'danmaku';
-      el.textContent = msg;
-      const top = 8 + Math.random() * 75; // % from top
-      const duration = 7 + Math.random() * 12; // seconds
-      const size = 0.8 + Math.random() * 0.7; // rem
-      const hue = Math.random() * 360;
-      el.style.cssText = `
-        top: ${top}%;
-        font-size: ${size}rem;
-        color: hsl(${hue}, 80%, 75%);
-        animation-duration: ${duration}s;
-      `;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), duration * 1000 + 500);
     }
-    setInterval(() => {
-      danmakuTimer++;
-      if (danmakuTimer >= 2 && document.querySelectorAll('.danmaku').length < 6) {
-        spawnDanmaku();
-        danmakuTimer = 0;
-      }
-    }, 800 + Math.random() * 1500);
+    return;
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  // Shooting star click
+  let caught = false;
+  for (let i = shootingStars3D.length - 1; i >= 0; i--) {
+    const ss = shootingStars3D[i];
+    const p3 = ss.group.position.clone().project(camera);
+    const sx = (p3.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-p3.y * 0.5 + 0.5) * window.innerHeight;
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) < (ss.isWish ? 110 : 55)) {
+      caught = true; ss.life = 0; showWish();
+      engine2D.burst(sx, sy);
+      break;
+    }
   }
-})();
+
+  if (!caught) {
+    engine2D.launch(e.clientX, e.clientY + fwCanvas.height * 0.3);
+    setTimeout(() => engine2D.burst(e.clientX, e.clientY), 350 + Math.random() * 250);
+  }
+}
+
+function handleTouch(e) {
+  if (e.target.closest('#muteBtn') || e.target.closest('#wishOverlay') ||
+      e.target.closest('#fireworkBtn')) return;
+  const touch = e.touches[0];
+  if (touch) {
+    engine2D.launch(touch.clientX, touch.clientY + fwCanvas.height * 0.3);
+    setTimeout(() => engine2D.burst(touch.clientX, touch.clientY), 350 + Math.random() * 250);
+  }
+}
+
+function handleBtnClick(e) {
+  e.stopPropagation();
+  engine2D.grandFinale();
+  threeDParticles.push(...createHeartBurst(0, tierFrostingYs[2] + 2.5, 0));
+  threeDParticles.push(...create3DTextBurst('生日快乐', 0, tierFrostingYs[2] + 3.5, 0));
+  rebuild3DParticleGeometry();
+}
+
+// ═══════════════════════════════════════
+// ANIMATION LOOP
+// ═══════════════════════════════════════
+const clock = new THREE.Clock();
+
+function animate(timestamp) {
+  requestAnimationFrame(animate);
+  const time = clock.getElapsedTime();
+
+  // Cake float
+  cakeGroup.position.y = Math.sin(time * 0.75) * 0.1;
+
+  // Ribbon waves
+  for (const r of allRibbons) r.updateGeometry(time);
+
+  // Candle flicker
+  for (const cd of candleDataArr) {
+    if (!cd.lit) continue;
+    const f = 1 + Math.sin(time * 32 + cd.group.position.x * 8) * 0.09 +
+      Math.sin(time * 48 + cd.group.position.z * 6) * 0.07;
+    cd.flameMesh.scale.set(f, 1.5 * f, f);
+    cd.glowSprite.material.opacity = 0.5 + f * 0.45;
+  }
+  // Candle glow lights pulsing
+  const glowIntensity = candleDataArr.filter(c => c.lit).length / 22;
+  candleGlow1.intensity = 3 + glowIntensity * 7;
+  candleGlow2.intensity = 1.5 + glowIntensity * 5;
+
+  // Star twinkling via shader uniform
+  starMat.uniforms.uTime.value = time;
+
+  // Shooting stars
+  if (Math.random() < 0.005 && shootingStars3D.length < 3) spawn3DShootingStar();
+  for (let i = shootingStars3D.length - 1; i >= 0; i--) {
+    const ss = shootingStars3D[i];
+    // Update group position
+    ss.group.position.x += ss.vx;
+    ss.group.position.y += ss.vy;
+    ss.group.position.z += ss.vz;
+    // Update trail: shift positions back
+    const tpos = ss.trailGeom.attributes.position.array;
+    // Shift all trail points back by 2 positions (remove oldest, shift rest)
+    for (let j = ss.trailLen - 1; j >= 1; j--) {
+      tpos[j * 3] = tpos[(j - 1) * 3];
+      tpos[j * 3 + 1] = tpos[(j - 1) * 3 + 1];
+      tpos[j * 3 + 2] = tpos[(j - 1) * 3 + 2];
+    }
+    // Newest trail point is current position
+    tpos[0] = 0; tpos[1] = 0; tpos[2] = 0;
+    ss.trailGeom.attributes.position.needsUpdate = true;
+    // Update head position
+    ss.headPoint.geometry.attributes.position.array[0] = 0;
+    ss.headPoint.geometry.attributes.position.array[1] = 0;
+    ss.headPoint.geometry.attributes.position.array[2] = 0;
+    ss.headPoint.geometry.attributes.position.needsUpdate = true;
+    // Fade
+    ss.life--;
+    const alpha = Math.max(0, ss.life / ss.maxLife);
+    ss.trailPoints.material.opacity = alpha;
+    ss.headPoint.material.opacity = alpha;
+    if (ss.life <= 0 || ss.group.position.y < -4
+      || Math.abs(ss.group.position.x) > 22
+      || Math.abs(ss.group.position.z) > 22) {
+      scene.remove(ss.group);
+      ss.trailGeom.dispose();
+      ss.trailPoints.material.dispose();
+      ss.headPoint.geometry.dispose();
+      ss.headPoint.material.dispose();
+      shootingStars3D.splice(i, 1);
+    }
+  }
+
+  // 3D particles
+  for (const p of threeDParticles) p.update();
+  for (let i = threeDParticles.length - 1; i >= 0; i--) {
+    if (!threeDParticles[i].alive) threeDParticles.splice(i, 1);
+  }
+  if (timestamp - lastParticleRebuild > 100) {
+    rebuild3DParticleGeometry();
+    lastParticleRebuild = timestamp;
+  }
+
+  // 2D fireworks
+  engine2D.update();
+  engine2D.draw(fwCtx);
+
+  // Danmaku
+  danmakuTimer++;
+  if (danmakuTimer >= 2 && document.querySelectorAll('.danmaku').length < 6) {
+    spawnDanmaku(); danmakuTimer = 0;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init() {
+  resizeFwCanvas();
+  engine2D.reset();
+
+  // Hide loading
+  setTimeout(() => loadingEl.classList.add('hide'), 600);
+
+  requestAnimationFrame(animate);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    resizeFwCanvas();
+  });
+
+  document.addEventListener('click', handleClick);
+  document.addEventListener('touchstart', handleTouch, { passive: true });
+  fireworkBtn.addEventListener('click', handleBtnClick);
+  muteBtn.addEventListener('click', toggleMusic);
+  wishClose.addEventListener('click', hideWish);
+  wishOverlay.addEventListener('click', (e) => { if (e.target === e.currentTarget) hideWish(); });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'r' || e.key === 'R') {
+      camera.position.set(1.5, 3.2, 9);
+      controls.target.set(0, 1.0, 0);
+      controls.update();
+    }
+    if (e.key === 'f' || e.key === 'F') engine2D.grandFinale();
+  });
+
+  // Start music on first interaction
+  document.addEventListener('click', () => { startMusic(); }, { once: true });
+
+  // Initial effects
+  setTimeout(() => engine2D.grandFinale(), 800);
+
+  // Occasional effects
+  setInterval(() => {
+    if (Math.random() < 0.4) {
+      threeDParticles.push(...create3DTextBurst('生日快乐', (Math.random()-0.5)*4, tierFrostingYs[2]+4, 0));
+      rebuild3DParticleGeometry();
+    }
+  }, 25000);
+  setInterval(() => {
+    threeDParticles.push(...createHeartBurst((Math.random()-0.5)*3, tierFrostingYs[2]+2+Math.random(), 0));
+    rebuild3DParticleGeometry();
+  }, 18000);
+
+  setTimeout(() => hintEl.classList.add('fading'), 10000);
+}
+
+console.log('🎂 笨蛋小刘 22岁生日快乐！');
+console.log('  🎀 3D蛋糕 + 波浪丝带 + 22根蜡烛');
+console.log('  🌌 星空背景 + 流星许愿');
+console.log('  🎆 2D烟花 + 3D文字/爱心特效');
+console.log('  🎵 生日快乐歌 (标准旋律 + 编钟音色)');
+init();
+</script>
+
+<!-- Fallback: if Three.js CDN fails, show retry after 10s -->
+<script>
+setTimeout(() => {
+  const ld = document.getElementById('loading');
+  if (ld && !ld.classList.contains('hide')) {
+    ld.classList.add('show-error');
+  }
+}, 10000);
 </script>
 
 </body>
